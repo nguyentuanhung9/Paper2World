@@ -36,6 +36,7 @@ for (const opts of [{},{gap:13},{perspective:true}]) {
   test('touching ball, uneven lighting, ruled paper '+JSON.stringify(opts),()=>{
     const {shapes,corrected}=sheet(opts)
     assert.equal(warning(shapes),'',JSON.stringify(shapes))
+    assert.deepEqual(shapes.map(s=>s.kind),["ball","ramp"],JSON.stringify(shapes))
     assert.ok(Math.abs(scanAngle(shapes)-25)<=2,JSON.stringify(shapes))
     assert.equal(corrected,!!opts.perspective)
     assert.ok(Math.abs(shapes[0].points[0].x-154)<10)
@@ -45,4 +46,15 @@ test('missing objects, ignore letter g',()=>{
   assert.match(warning(sheet({ball:false}).shapes),/bóng/)
   assert.match(warning(sheet({ramp:false}).shapes),/mặt dốc/)
   assert.equal(sheet({ball:false,ramp:false}).shapes.length,0)
+})
+
+for (const y of [90,224]) test('recognize arrow and barriers at y='+y,()=>{
+  const {shapes}=sheet({extras:line=>{
+    line(421,y,521,y);line(521,y,521,y+47);line(521,y+47,421,y+47);line(421,y+47,421,y)
+    line(280,55,280,132);line(280,132,266,113);line(280,132,294,113)
+    line(599,240,653,315)
+  }})
+  assert.deepEqual(shapes.map(s=>s.kind).sort(),['ball','box','gravity','line','ramp'],JSON.stringify(shapes))
+  const [a,b]=shapes.find(s=>s.kind==='gravity').points
+  assert.ok(b.y>a.y)
 })

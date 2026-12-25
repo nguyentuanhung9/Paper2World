@@ -1,3 +1,4 @@
+import { joinedRamp, secondary } from './secondary.ts'
 import type * as CV from '@techstark/opencv-js'
 import type { Point } from '../experiments/incline/model.ts'
 import { dist, point, type Photo, type Scan, type Shape } from './types.ts'
@@ -173,7 +174,32 @@ export function scan(cv: Cv, image: Photo): Scan {
       }
       ramp={kind:'ramp',points:[a,end,corner]}
     })
-    if(ramp) shapes.push(ramp)
+    if(!ramp) {
+      const segments=mat()
+      cv.HoughLinesP(ink,segments,1,Math.PI/360,Math.max(15,Math.round(size*.05)),size*.085,size*.07)
+      ramp=joinedRamp(segments.data32S,size)
+    }
+    if(ramp) {
+      shapes.push(ramp)
+      const toCV=(p:Point)=>new cv.Point(Math.round(p.x),Math.round(p.y))
+      for(const [i,p] of ramp.points.entries()) {
+        cv.line(ink,toCV(p),toCV(ramp.points[(i+1)%3]),new cv.Scalar(0),Math.max(7,Math.round(size*.026)))
+      }
+    }
+    const repaired=mat()
+    cv.morphologyEx(ink,repaired,cv.MORPH_CLOSE,keep(cv.Mat.ones(5,5,cv.CV_8U)))
+    contours(repaired,cv.RETR_EXTERNAL,c=>{
+      const rect=cv.boundingRect(c)
+      if(Math.hypot(rect.width,rect.height)<size*.07 || shapes.length>=32) return
+      const hull=mat()
+      cv.convexHull(c,hull)
+      const border=cv.arcLength(hull,true)
+      const shape=secondary(simplify(hull,border*.04),simplify(hull,border*.009),size)
+      if(!shape) return
+      if(shape.kind==='gravity' && shapes.some(s=>s.kind==='gravity')) return
+      if(shape.kind==='line' && rect.width>w*.82 && rect.height<size*.05) return
+      shapes.push(shape)
+    })
     return { photo, shapes, corrected: page!==src }
   } finally {
     for (const obj of owned.reverse()) obj.delete()

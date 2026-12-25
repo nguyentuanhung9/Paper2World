@@ -1,5 +1,7 @@
-import { ballAt, fitRamp, frame, groundVertex, rad, rampLengthLabel } from './geometry.ts'
-import type { Ramp } from './model.ts'
+import { fitRamp, frame, rad, rampLengthLabel } from './geometry.ts'
+import type { Motion } from './motion.ts'
+import { point, clamp } from '../../vision/types.ts'
+import { calibration, type Point, type Ramp } from './model.ts'
 
 function grid(ctx: CanvasRenderingContext2D) {
   const { width, height } = frame
@@ -18,9 +20,8 @@ function grid(ctx: CanvasRenderingContext2D) {
   }
 }
 
-function surface(ctx: CanvasRenderingContext2D, ramp: Ramp, angle: number) {
+function surface(ctx: CanvasRenderingContext2D, ramp: Ramp, angle: number, vertex: Point) {
   const { top, foot } = ramp
-  const vertex = groundVertex(ramp)
   const theta = rad(angle)
   const surfaceWidth = foot.x - top.x
   const height = foot.y - top.y
@@ -81,8 +82,7 @@ function surface(ctx: CanvasRenderingContext2D, ramp: Ramp, angle: number) {
   ctx.restore()
 }
 
-function drawBall(ctx: CanvasRenderingContext2D, ramp: Ramp, distance: number) {
-  const { x, y, radius: r } = ballAt(ramp, distance)
+function drawBall(ctx: CanvasRenderingContext2D, {x,y}: Point, r:number, g:Point) {
   const paint = ctx.createRadialGradient(x - r * 0.36, y - r * 0.47, r * 0.06, x, y, r * 1.03)
   paint.addColorStop(0, '#ffdf8a')
   paint.addColorStop(.44, '#ffad36')
@@ -99,31 +99,62 @@ function drawBall(ctx: CanvasRenderingContext2D, ramp: Ramp, distance: number) {
   ctx.strokeStyle = '#ffcb6c'
   ctx.stroke()
 
-  // Direction of gravity stays vertical. Keep the arrow clear of both the ramp and ball.
-  const ax = Math.min(frame.width - 40, x + r + 20)
-  const ay = y - 5
-  ctx.lineWidth = 3.2
-  ctx.lineJoin = 'round'
-  ctx.lineCap = 'round'
-  ctx.strokeStyle = '#ff6e6b'
+  const ax=clamp(x+r+32,37,frame.width-42)
+  const ay=clamp(y-5,32,frame.height-32)
+  ctx.lineWidth=3
+  ctx.lineJoin='round'
+  ctx.lineCap='round'
+  ctx.strokeStyle='#ff6e6b'
+  ctx.save()
+  ctx.translate(ax,ay)
+  ctx.rotate(Math.atan2(-g.x,g.y))
   ctx.beginPath()
-  ctx.moveTo(ax, ay - 21)
-  ctx.lineTo(ax, ay + 21)
-  ctx.moveTo(ax - 7, ay + 12)
-  ctx.lineTo(ax, ay + 21)
-  ctx.lineTo(ax + 7, ay + 12)
+  ctx.moveTo(0,-21)
+  ctx.lineTo(0,21)
+  ctx.moveTo(-7,12)
+  ctx.lineTo(0,21)
+  ctx.lineTo(7,12)
   ctx.stroke()
-  ctx.fillStyle = ctx.strokeStyle
-  ctx.font = 'italic 600 21px "Inter Variable", sans-serif'
-  ctx.translate(ax + 18,ay - 1)
-  if(ctx.getTransform().a < 0) ctx.scale(-1,1)
+  ctx.restore()
+  ctx.fillStyle=ctx.strokeStyle
+  ctx.font='italic 600 20px "Inter Variable", sans-serif'
+  ctx.translate(ax+18*g.y,ay-18*g.x)
+  if(ctx.getTransform().a<0) ctx.scale(-1,1)
   ctx.fillText('g',0,0)
 }
 
-export function drawSimulation(ctx: CanvasRenderingContext2D, angle: number, distance: number, mirrored=false) {
-  const ramp = fitRamp(angle)
+export function drawSimulation(ctx: CanvasRenderingContext2D, angle:number, motion:Motion, time:number) {
+  const {foot,corner,radius,unit,blocks,mirrored}=motion
+  const {position}=motion.at(time)
+  const ref=fitRamp(angle)
+  const normal=calibration(ref).pixelsPerMetre
+  // Expand the camera only when necessary to follow a free ball beyond the ramp.
+  const pts=[point(0,0),foot,corner,...blocks.flat(),position]
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y)
+  const left=Math.min(...xs,position.x-radius), right=Math.max(...xs,position.x+radius)
+  const top=Math.min(...ys,position.y-radius), bottom=Math.max(...ys,position.y+radius)
+  const scale=Math.min(normal,438/(right-left),242/(bottom-top))
+  const x0=clamp(ref.top.x,41-left*scale,499-right*scale)
+  const y0=clamp(ref.top.y,29-top*scale,271-bottom*scale)
+  const screen=(p:Point)=>point(x0+p.x*scale,y0+p.y*scale)
   grid(ctx)
   if(mirrored){ctx.translate(frame.width,0);ctx.scale(-1,1)}
-  surface(ctx, ramp, angle)
-  drawBall(ctx, ramp, distance)
+  surface(ctx,{top:point(x0,y0),foot:screen(foot)},angle,screen(corner))
+  for(const block of blocks) {
+    ctx.beginPath()
+    for(const p of block) {
+      const {x,y}=screen(p)
+      ctx.lineTo(x,y)
+    }
+    if(block.length>2) {
+      ctx.closePath()
+      ctx.fillStyle='#24625f'
+      ctx.fill()
+    }
+    ctx.lineCap='round'
+    ctx.strokeStyle='#6de5cc'
+    ctx.lineWidth=block.length>2?2.5:4
+    ctx.stroke()
+  }
+  drawBall(ctx,screen(position),radius*scale,unit)
 }

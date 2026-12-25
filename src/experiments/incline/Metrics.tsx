@@ -1,6 +1,7 @@
 import { Gauge, Route } from 'lucide-react'
 import { CanvasView, type Paint } from '../../canvas/CanvasView'
-import { controls, sampleIncline, slopeLength, type Settings } from './model.ts'
+import type { Motion } from './motion.ts'
+import { controls, slopeLength } from './model.ts'
 import { rad } from './geometry.ts'
 
 /** Compact, fixed-scale plot. The dot marks the displayed time, including on the plateau. */
@@ -51,19 +52,20 @@ function plot(time: number, max: number, color: string, valueAt: (t: number) => 
   }
 }
 
-export function Metrics({ settings, time }: { settings: Settings; time: number }) {
-  const { acceleration, distance } = sampleIncline(settings, time)
-  const maxAcceleration = controls.gravity.max * Math.sin(rad(controls.angle.max))
+export function Metrics({ motion, time }: { motion: Motion; time: number }) {
+  const { acceleration } = motion
+  const {distance}=motion.at(time)
+  const maxAcceleration = Math.max(Math.abs(acceleration),controls.gravity.max * Math.sin(rad(controls.angle.max)))
   const data = [
     {
       key: 'acceleration', name: 'Gia tốc dọc mặt phẳng', value: acceleration, unit: 'm/s²',
-      Icon: Gauge, paint: plot(time, maxAcceleration, '#ae95ff', () => acceleration),
-      label: 'Gia tốc không đổi theo thời gian',
+      Icon: Gauge, paint: plot(time, maxAcceleration, '#ae95ff', () => Math.abs(acceleration)),
+      label: 'Độ lớn thành phần trọng trường dọc dốc',
     },
     {
       key: 'distance', name: 'Quãng đường', value: distance, unit: 'm',
-      Icon: Route, paint: plot(time, slopeLength, '#60c4fe', t => sampleIncline(settings, t).distance),
-      label: 'Quãng đường theo thời gian, tối đa 4 mét',
+      Icon: Route, paint: plot(time, Math.max(slopeLength,motion.at(2).distance), '#60c4fe', t => motion.at(t).distance),
+      label: 'Quãng đường theo thời gian',
     },
   ]
   return (
