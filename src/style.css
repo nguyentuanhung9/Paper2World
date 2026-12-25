@@ -231,3 +231,23 @@ body:has(dialog[open]) { overflow: hidden }
 @media (prefers-reduced-motion: reduce) {
   button { transition: none }
 }
+
+.sources,.scan-info { display:flex; gap:14px; align-items:center }
+.sources .upload { background:#29243f; color:#d0bfff; border:1px solid #59488a; padding-inline:14px; min-height:37px }
+.sources .upload:hover { background:#423864 }
+button:disabled { cursor:default; opacity:.58 }
+.error,.scan-info { font-size:14px; margin-bottom:13px; border-radius:12px; padding:6px 16px; background:#181d2e; color:#c8d7ed }
+.scan-info {flex-wrap:wrap; gap:3px 14px}
+.scan-info span {margin-right:auto}
+.scan-info button {color:#c7b4ff; min-height:34px}
+.error {color:#ffbeb7; padding:12px}
+.photo,.missing { aspect-ratio:1.8; display:grid; place-items:center; background:#101420; overflow:hidden; grid-template:minmax(0,1fr)/minmax(0,1fr) }
+.picture {position:relative}
+.photo canvas {width:100%; height:auto}
+.missing {text-align:center; padding:10%; color:#ffcec3}
+@media(max-width:715px){
+  .sources {gap:7px}
+  .sources .upload {padding-inline:9px;font-size:13px}
+  .help span {display:none}
+  .scan-info {font-size:13px}
+}

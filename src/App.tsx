@@ -1,7 +1,10 @@
-import { useCallback, useState } from 'react'
+import { readPhoto } from './vision/read'
+import { PhotoView } from './vision/PhotoView'
+import { clamp, scanAngle, sourceRamp, warning, type Scan } from './vision/types.ts'
+import { useCallback, useState, useRef } from 'react'
 import {
   ArrowDownToLine, ArrowRight, Box, CircleHelp, Maximize2, Pause,
-  PencilLine, Play, RotateCcw, Timer,
+  ImagePlus, PencilLine, Play, RotateCcw, Timer,
 } from 'lucide-react'
 import { CanvasView } from './canvas/CanvasView'
 import { Modal } from './components/Modal'
@@ -31,6 +34,7 @@ function Brand() {
 function Guide() {
   return (
     <div className="guide">
+      <p>Chọn <strong>Tải ảnh</strong> để đọc hình vẽ. Dùng mực đậm, vẽ tròn ở đỉnh tam giác vuông. Để đủ bốn góc tờ giấy trong ảnh. Ảnh được xử lý ngay trên thiết bị.</p>
       <p>Bản vẽ mẫu giữ nguyên để bạn đối chiếu với mô phỏng. Cạnh nghiêng dài 4 m. Mũi tên đỏ chỉ hướng trọng lực.</p>
       <h3>Thử thay đổi chuyển động</h3>
       <p>Kéo thanh trượt hoặc dùng các phím mũi tên sau khi chọn thanh. Chạm vào thanh thời gian để dừng và tua đến thời điểm bất kỳ.</p>
@@ -46,16 +50,35 @@ type Overlay = 'help' | 'paper' | 'simulation'
 const titles = { help: 'Hướng dẫn', paper: 'Hình vẽ trên giấy', simulation: 'Mô phỏng vật lý' }
 
 export function App() {
+  const [scan, setScan] = useState<Scan | null>(null)
+  const [busy,setBusy]=useState(false)
+  const [error,setError]=useState('')
+  const upload=useRef<HTMLInputElement>(null)
+  const problem=scan ? warning(scan.shapes) : ''
+  const ramp=scan && sourceRamp(scan.shapes)
+  const mirrored=!!ramp && ramp.foot.x<ramp.top.x
   const [settings, setSettings] = useState({ angle: initial.angle, gravity: initial.gravity })
   const [overlay, setOverlay] = useState<Overlay | null>(null)
   const { time, running, pause, toggle, seek } = usePlayback(initial.time, controls.time.max)
   const { angle, gravity } = settings
   const { distance } = sampleIncline(settings, time)
-  const paint = useCallback((ctx: CanvasRenderingContext2D) => drawSimulation(ctx, angle, distance), [angle, distance])
+  const paint = useCallback((ctx: CanvasRenderingContext2D) => drawSimulation(ctx, angle, distance, mirrored), [angle, distance, mirrored])
 
-  function reset() {
-    seek(initial.time)
-    setSettings({ angle: initial.angle, gravity: initial.gravity })
+  function apply(result: Scan | null) {
+    const measured=result ? scanAngle(result.shapes) : initial.angle
+    seek(result ? 0 : initial.time)
+    setScan(result)
+    setError('')
+    setSettings({ angle: clamp(measured,10,45), gravity: initial.gravity })
+  }
+
+  async function load(file: Blob) {
+    setError('')
+    setBusy(true)
+    pause()
+    try { apply(await readPhoto(file)) }
+    catch (e) { setError(e instanceof Error && !(e instanceof DOMException) ? e.message : 'Không đọc được ảnh. Hãy chọn tệp JPG hoặc PNG.') }
+    finally { setBusy(false) }
   }
 
   function open(view: Overlay) {
@@ -64,7 +87,7 @@ export function App() {
   }
 
   const playback = (
-    <button className="primary" onClick={toggle}>
+    <button className="primary" disabled={!!problem || busy} onClick={toggle}>
       {running ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}
       {running ? 'Tạm dừng' : time === controls.time.max ? 'Chạy lại' : 'Chạy'}
     </button>
@@ -76,11 +99,11 @@ export function App() {
   const panels = [
     {
       key: 'paper', Icon: PencilLine,
-      canvas: <CanvasView {...frame} label="Bản vẽ mẫu trên giấy kẻ dòng, bóng ở đỉnh dốc dài 4 m và nghiêng 25 độ" paint={drawPaper}/>,
+      canvas: scan ? <PhotoView scan={scan}/> : <CanvasView {...frame} label="Bản vẽ mẫu trên giấy kẻ dòng, bóng ở đỉnh dốc dài 4 m và nghiêng 25 độ" paint={drawPaper}/>,
     },
     {
       key: 'simulation', Icon: Box,
-      canvas: <CanvasView {...frame} label={'Dốc ' + angle + ' độ, bóng đã trượt ' + distance.toFixed(2) + ' m'} paint={paint}/>,
+      canvas: problem ? <p className="missing">{problem}</p> : <CanvasView {...frame} label={'Dốc ' + angle + ' độ, bóng đã trượt ' + distance.toFixed(2) + ' m'} paint={paint}/>,
     },
   ] as const
   return (
@@ -88,7 +111,15 @@ export function App() {
       <header className="topbar">
         <div className="wrap">
           <Brand/>
-          <button className="help" onClick={() => open('help')}><CircleHelp size={18}/>Hướng dẫn</button>
+          <div className="sources">
+            <input hidden type="file" ref={upload} accept="image/*" aria-label="Chọn ảnh" onChange={e=>{
+              const file=e.target.files?.[0]
+              e.target.value=''
+              if(file) void load(file)
+            }}/>
+            <button className="upload" disabled={busy} onClick={()=>upload.current?.click()}><ImagePlus size={18}/>{busy?'Đang đọc…':'Tải ảnh'}</button>
+            <button aria-label="Hướng dẫn" className="help" onClick={() => open('help')}><CircleHelp size={18}/><span>Hướng dẫn</span></button>
+          </div>
         </div>
       </header>
       <main className="wrap">
@@ -98,12 +129,18 @@ export function App() {
             <div className="subheading">Dốc dài 4 m <span aria-hidden="true">·</span> Không ma sát</div>
           </div>
           <div className="actions">
-            <button className="secondary" title="Đặt lại" aria-label="Đặt lại" onClick={reset}>
+            <button className="secondary" title="Đặt lại" aria-label="Đặt lại" onClick={()=>apply(scan)}>
               <RotateCcw size={17}/><span>Đặt lại</span>
             </button>
             {playback}
           </div>
         </div>
+        {error && <p role="alert" className="error">{error}</p>}
+        {scan && <div className="scan-info">
+          <span role="status">{scan.corrected?'Đã chỉnh phối cảnh':'Ảnh gốc'}{ramp && ' · Góc đo '+scanAngle(scan.shapes)+'°'}
+          {ramp && (scanAngle(scan.shapes)>45||scanAngle(scan.shapes)<10) && ' · Mô phỏng giới hạn 10–45°'}</span>
+          <button onClick={()=>apply(null)}>Dùng hình mẫu</button>
+        </div>}
         <section className="scenes pair" aria-label="Đối chiếu bản vẽ và mô phỏng">
           {panels.map(({ key, Icon, canvas }) => (
             <article className={'panel scene ' + key} key={key}>
@@ -118,7 +155,7 @@ export function App() {
           ))}
           <div className="connector" aria-hidden="true"><ArrowRight size={20}/></div>
         </section>
-        <section className="panel controls" aria-label="Điều chỉnh mô phỏng">
+        <section hidden={!!problem} className="panel controls" aria-label="Điều chỉnh mô phỏng">
           <Slider name="Góc nghiêng" id="angle" limits={controls.angle} value={angle} digits={0} unit="°"
             icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d="M21 19H3L18 4M12 19a9 9 0 0 0-2.64-6.36"/></svg>}
             change={angle => setSettings(s => ({ ...s, angle }))}/>
@@ -127,12 +164,12 @@ export function App() {
             change={gravity => setSettings(s => ({ ...s, gravity }))}/>
           {timeSlider('time')}
         </section>
-        <Metrics settings={settings} time={time}/>
+        {!problem && <Metrics settings={settings} time={time}/>}
       </main>
       {overlay && (
         <Modal title={titles[overlay]} close={() => setOverlay(null)} large={overlay !== 'help'}>
           {overlay === 'help' ? <Guide/> : panels.find(p => p.key === overlay)?.canvas}
-          {overlay === 'simulation' && (
+          {overlay === 'simulation' && !problem && (
             <div className="zoom-controls">{timeSlider('zoom-time')}{playback}</div>
           )}
         </Modal>
