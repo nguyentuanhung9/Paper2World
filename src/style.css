@@ -54,7 +54,7 @@ canvas { display: block; width: 100% }
 .brand span span { color: var(--accent) }
 .help { color: #c0c6d6; padding: 0 10px; margin-right: -10px }
 .help:hover, .icon-btn:hover { background: #ffffff0b; color: white }
-main { padding-block: 32px 44px }
+main { padding-block: 32px }
 h1 { font-size: clamp(26px, 2.5vw, 32px); line-height: 1.24; letter-spacing: -.045em; font-weight: 680 }
 .subheading { font-size: 14px; color: var(--muted); gap: 10px; margin-top: 6px }
 .subheading span { color: #747e98; font-size: 21px; line-height: .8 }
@@ -148,7 +148,7 @@ dialog.large { width: min(94vw, 1120px, calc((100dvh - 165px) * 1.8)) }
 .zoom-controls .slider { flex: 1; grid-template-columns: auto 1fr auto }
 body:has(dialog[open]) { overflow: hidden }
 
-@media (min-width: 800px) and (max-height: 835px) {
+@media (min-width: 800px) and (max-height: 898px) {
   :root { --gap: 14px }
   .topbar .wrap { height: 59px }
   main { padding-block: 20px }
@@ -157,12 +157,22 @@ body:has(dialog[open]) { overflow: hidden }
   .slider { min-height: 48px }
   .metric { padding-block: 17px }
 }
-@media (min-width: 800px) and (max-height: 760px) {
-  .wrap { max-width: 970px }
+@media (min-width: 800px) and (max-height: 815px) {
+  .wrap { max-width: 1000px }
   .slider { min-height: 43px }
   .metric { padding-block: 13px }
   .metric p { margin-top: 6px; font-size: 30px }
   .controls { padding-block: 5px }
+}
+@media (min-width: 800px) and (max-height: 745px) {
+  .wrap { max-width: 950px }
+  .topbar .wrap { height: 54px }
+  main { padding-block: 13px }
+  h1 { font-size: 27px }
+  .toolbar { margin-bottom: 12px }
+}
+@media (min-width: 716px) and (max-height: 675px) {
+  .wrap { max-width: 840px }
 }
 @media (max-width: 930px) {
   :root { --gap: 14px }

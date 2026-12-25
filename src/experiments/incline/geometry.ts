@@ -10,7 +10,7 @@ export function fitRamp(angle: number): Ramp {
   const theta = rad(angle)
   const length = Math.min(394 / Math.cos(theta), 190 / Math.sin(theta))
   const left = (frame.width - length * Math.cos(theta)) / 2
-  const bottom = 258 - Math.max(0, (145 - length * Math.sin(theta)) * 0.3)
+  const bottom = 258 - Math.max(0, (180 - length * Math.sin(theta)) * 0.44)
   return {
     top: { x: left, y: bottom - length * Math.sin(theta) },
     foot: { x: frame.width - left, y: bottom },

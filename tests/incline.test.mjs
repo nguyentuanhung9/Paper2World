@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import { fitRamp, frame, ballAt } from '../src/experiments/incline/geometry.ts'
 import assert from 'node:assert/strict'
 import {
   calibration, sampleRamp, sampleIncline, pointAlongRamp, controls, initial, slopeLength,
@@ -44,7 +45,6 @@ test('all slider limits, forward and backward scrubbing', () => {
   }
 })
 
-import { fitRamp, frame, ballAt } from '../src/experiments/incline/geometry.ts'
 
 test('ball is tangent to the slope and remains visible at every angle', () => {
   for (let angle = 10; angle <= 45; angle++) {
