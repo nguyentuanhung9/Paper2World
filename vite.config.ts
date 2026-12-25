@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 const bundled = [
-  'react', 'react-dom', 'scheduler', 'lucide-react',
+  '@techstark/opencv-js', 'react', 'react-dom', 'scheduler', 'lucide-react',
   '@fontsource-variable/inter', '@fontsource/patrick-hand',
 ]
 
