@@ -1,4 +1,6 @@
 import { readPhoto } from './vision/read'
+import { Editor } from './vision/Editor'
+import { invalid } from './vision/edit'
 import { PhotoView } from './vision/PhotoView'
 import { clamp, scanAngle, sourceRamp, warning, type Scan } from './vision/types.ts'
 import { useCallback, useState, useRef, useMemo } from 'react'
@@ -47,15 +49,15 @@ function Guide() {
   )
 }
 
-type Overlay = 'help' | 'paper' | 'simulation'
-const titles = { help: 'Hướng dẫn', paper: 'Hình vẽ trên giấy', simulation: 'Mô phỏng vật lý' }
+type Overlay = 'edit' | 'help' | 'paper' | 'simulation'
+const titles = { edit:'Chỉnh nhận diện', help: 'Hướng dẫn', paper: 'Hình vẽ trên giấy', simulation: 'Mô phỏng vật lý' }
 
 export function App() {
   const [scan, setScan] = useState<Scan | null>(null)
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const upload=useRef<HTMLInputElement>(null)
-  const problem=scan ? warning(scan.shapes) : ''
+  const problem=scan ? warning(scan.shapes) || invalid(scan.shapes) : ''
   const ramp=scan && sourceRamp(scan.shapes)
   const [settings, setSettings] = useState({ angle: initial.angle, gravity: initial.gravity })
   const [overlay, setOverlay] = useState<Overlay | null>(null)
@@ -141,6 +143,7 @@ export function App() {
           <span role="status">{scan.corrected?'Đã chỉnh phối cảnh':'Ảnh gốc'}{ramp && ' · Góc đo '+scanAngle(scan.shapes)+'°'}
           {ramp && (scanAngle(scan.shapes)>45||scanAngle(scan.shapes)<10) && ' · Mô phỏng giới hạn 10–45°'}</span>
           {motion.blocks.length>0 && <strong>{motion.blocks.length} vật cản</strong>}
+          <button className="edit-scan" onClick={()=>open('edit')}><PencilLine size={16}/>Chỉnh hình</button>
           <button onClick={()=>apply(null)}>Dùng hình mẫu</button>
         </div>}
         <section className="scenes pair" aria-label="Đối chiếu bản vẽ và mô phỏng">
@@ -170,7 +173,7 @@ export function App() {
       </main>
       {overlay && (
         <Modal title={titles[overlay]} close={() => setOverlay(null)} large={overlay !== 'help'}>
-          {overlay === 'help' ? <Guide/> : panels.find(p => p.key === overlay)?.canvas}
+          {overlay==='edit' && scan ? <Editor scan={scan} save={value=>{apply(value);setOverlay(null)}}/> : overlay === 'help' ? <Guide/> : panels.find(p => p.key === overlay)?.canvas}
           {overlay === 'simulation' && !problem && (
             <div className="zoom-controls">{timeSlider('zoom-time')}{playback}</div>
           )}

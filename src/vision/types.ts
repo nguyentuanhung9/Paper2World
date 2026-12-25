@@ -19,5 +19,5 @@ export function warning(shapes: Shape[]) {
   const missing: string[] = []
   if (!shapes.some(s => s.kind === 'ball')) missing.push('bóng')
   if (!sourceRamp(shapes)) missing.push('mặt dốc')
-  return missing.length ? 'Không tìm thấy ' + missing.join(' và ') + '. Hãy vẽ nét đậm hơn hoặc chọn ảnh khác.' : ''
+  return missing.length ? 'Không tìm thấy ' + missing.join(' và ') + '. Chọn “Chỉnh hình” để thêm hoặc sửa hình.' : ''
 }

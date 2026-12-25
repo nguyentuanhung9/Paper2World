@@ -1,8 +1,9 @@
-import { useMemo } from 'react'
+import { colors } from './edit'
+import { useMemo, type ReactNode } from 'react'
 import { CanvasView } from '../canvas/CanvasView'
 import { dist, type Scan } from './types.ts'
 
-export function PhotoView({scan}: {scan: Scan}) {
+export function PhotoView({scan,children}: {scan: Scan;children?:ReactNode}) {
   const {photo,shapes} = scan
   const bitmap=useMemo(()=>{
     const canvas=document.createElement('canvas')
@@ -19,17 +20,25 @@ export function PhotoView({scan}: {scan: Scan}) {
         ctx.lineJoin='round'
         for(const {kind,points} of shapes) {
           const [a,b]=points
-          ctx.strokeStyle=kind==='ball'?'#f97316':'#0781ee'
+          ctx.strokeStyle=colors[kind]
           ctx.beginPath()
           if(kind==='ball') ctx.arc(a.x,a.y,dist(a,b),0,2*Math.PI)
           else {
             for(const p of points) ctx.lineTo(p.x,p.y)
-            ctx.closePath()
+            if(points.length>2) ctx.closePath()
+            if(kind==='gravity'){
+              const angle=Math.atan2(a.y-b.y,a.x-b.x)
+              for(const sign of [-1,1]){
+                ctx.moveTo(b.x,b.y)
+                ctx.lineTo(b.x+dist(a,b)*.3*Math.cos(angle+sign*.55),b.y+dist(a,b)*.3*Math.sin(angle+sign*.55))
+              }
+            }
           }
           ctx.fillStyle=ctx.strokeStyle+'32'
-          ctx.fill()
+          if(kind!=='gravity') ctx.fill()
           ctx.stroke()
         }
       }}/>
+    {children}
   </div></div>
 }

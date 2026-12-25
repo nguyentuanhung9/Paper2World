@@ -251,3 +251,27 @@ button:disabled { cursor:default; opacity:.58 }
   .help span {display:none}
   .scan-info {font-size:13px}
 }
+.scan-info strong {color:#73dac4;font-size:13px;font-weight:500}
+.scan-info .edit-scan {background:#332959;padding-inline:11px}
+.editor {display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:20px;padding:0 21px 22px}
+.editing {display:grid;align-items:center;min-width:0;background:#101420;border-radius:12px}
+.editing .photo {overflow:visible}
+.edit-panel {display:flex;flex-direction:column;gap:14px;min-width:0}
+.edit-panel p {font-size:13px;color:#cbd2e6}
+.edit-panel p[role=alert] {color:#ffaaa7}
+.edit-row {display:flex;align-items:center;gap:10px}
+.edit-row button {color:var(--accent);min-width:70px}
+.edit-row .remove {color:#ffaaa7}
+select {flex:1;background:#111421;font:inherit;color:#eef1fc;border:1px solid #454d68;padding:9px;border-radius:9px;min-width:0}
+.shape-list {display:flex;gap:6px;flex-wrap:wrap;max-height:136px;overflow:auto}
+.shape-list button {background:#252b40;font-size:13px;min-height:34px;padding:5px 9px;border:1px solid transparent}
+.shape-list i {border-radius:50%;width:9px;height:9px}
+.shape-list button[aria-pressed=true] {border-color:#ab8ffd;background:#393355}
+.handle,.handle:active {position:absolute;touch-action:none;cursor:grab;transform:translate(-50%,-50%);width:17px;height:17px;min-height:0;border:2px solid white;border-radius:50%;box-shadow:0 1px 6px #0009;color:#fff;font-size:12px;user-select:none}
+.handle.chosen {width:24px;height:24px;z-index:2}
+@media (max-width:820px){
+  .editor {grid-template-columns:1fr;padding:0 16px 16px}
+  .edit-panel {gap:9px}
+  .editing {margin-block:9px}
+  .edit-panel .primary {flex:none}
+}
