@@ -32,7 +32,7 @@ export function trajectory(settings: Settings, shapes: Shape[]) {
     if(len>1) {
       unit.x=direction*(b.x-a.x)/len
       unit.y=(b.y-a.y)/len
-      if(Math.abs(unit.x)<.055) { unit.x=0; unit.y=Math.sign(unit.y) }
+      if(Math.abs(unit.x)<.085) { unit.x=0; unit.y=Math.sign(unit.y) }
     }
   }
   const acceleration=settings.gravity*(unit.x*tangent.x+unit.y*tangent.y)

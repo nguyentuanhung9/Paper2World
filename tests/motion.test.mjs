@@ -28,3 +28,11 @@ test('box contact, scaling and horizontal gravity',()=>{
   assert.ok(Math.abs(g.acceleration-9.8*Math.cos(25*Math.PI/180))<1e-8)
   assert.ok(Math.abs(m.blocks[0][0].x-1.8)<.001)
 })
+
+test('reverse ramp and slightly wobbly vertical arrow retain reference values',()=>{
+  const mirror={kind:'ramp',points:ramp.points.map(p=>({x:-p.x,y:p.y}))}
+  const m=trajectory(initial,[mirror,{kind:'gravity',points:[p(101,0),p(98,50)]}])
+  assert.equal(m.mirrored,true)
+  assert.equal(m.acceleration.toFixed(2),'4.14')
+  assert.equal(m.at(.4).distance.toFixed(2),'0.33')
+})
