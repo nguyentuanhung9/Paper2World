@@ -62,14 +62,19 @@ function surface(ctx: CanvasRenderingContext2D, ramp: Ramp, angle: number) {
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   const labelRadius = Math.max(arcRadius + 33, 14 / Math.sin(theta / 2))
-  ctx.fillText(angle + '°', foot.x - Math.cos(theta / 2) * labelRadius,
-    foot.y - Math.sin(theta / 2) * labelRadius)
+  const flip = ctx.getTransform().a < 0
+  ctx.save()
+  ctx.translate(foot.x - Math.cos(theta/2)*labelRadius,foot.y - Math.sin(theta/2)*labelRadius)
+  if(flip) ctx.scale(-1,1)
+  ctx.fillText(angle + '°',0,0)
+  ctx.restore()
 
   ctx.save()
   const shift = Math.min(25, height * 0.3)
   ctx.translate(top.x + 0.36 * surfaceWidth - shift * Math.sin(theta),
                 top.y + 0.36 * height + shift * Math.cos(theta))
   ctx.rotate(theta)
+  if(flip) ctx.scale(-1,1)
   ctx.font = '550 18px "Inter Variable", sans-serif'
   ctx.fillStyle = '#b6dcff'
   ctx.fillText(rampLengthLabel(), 0, 0)
@@ -110,12 +115,15 @@ function drawBall(ctx: CanvasRenderingContext2D, ramp: Ramp, distance: number) {
   ctx.stroke()
   ctx.fillStyle = ctx.strokeStyle
   ctx.font = 'italic 600 21px "Inter Variable", sans-serif'
-  ctx.fillText('g', ax + 18, ay - 1)
+  ctx.translate(ax + 18,ay - 1)
+  if(ctx.getTransform().a < 0) ctx.scale(-1,1)
+  ctx.fillText('g',0,0)
 }
 
-export function drawSimulation(ctx: CanvasRenderingContext2D, angle: number, distance: number) {
+export function drawSimulation(ctx: CanvasRenderingContext2D, angle: number, distance: number, mirrored=false) {
   const ramp = fitRamp(angle)
   grid(ctx)
+  if(mirrored){ctx.translate(frame.width,0);ctx.scale(-1,1)}
   surface(ctx, ramp, angle)
   drawBall(ctx, ramp, distance)
 }
