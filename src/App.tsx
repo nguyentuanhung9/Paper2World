@@ -1,7 +1,7 @@
 import { readPhoto } from './vision/read'
 import { PhotoView } from './vision/PhotoView'
 import { clamp, scanAngle, sourceRamp, warning, type Scan } from './vision/types.ts'
-import { useCallback, useState, useRef } from 'react'
+import { useCallback, useState, useRef, useMemo } from 'react'
 import {
   ArrowDownToLine, ArrowRight, Box, CircleHelp, Maximize2, Pause,
   ImagePlus, PencilLine, Play, RotateCcw, Timer,
@@ -10,7 +10,8 @@ import { CanvasView } from './canvas/CanvasView'
 import { Modal } from './components/Modal'
 import { Slider } from './components/Slider'
 import { usePlayback } from './components/usePlayback'
-import { controls, initial, sampleIncline } from './experiments/incline/model.ts'
+import { controls, initial } from './experiments/incline/model.ts'
+import { trajectory } from './experiments/incline/motion'
 import { frame } from './experiments/incline/geometry.ts'
 import { drawPaper } from './experiments/incline/paper'
 import { drawSimulation } from './experiments/incline/simulation'
@@ -56,13 +57,13 @@ export function App() {
   const upload=useRef<HTMLInputElement>(null)
   const problem=scan ? warning(scan.shapes) : ''
   const ramp=scan && sourceRamp(scan.shapes)
-  const mirrored=!!ramp && ramp.foot.x<ramp.top.x
   const [settings, setSettings] = useState({ angle: initial.angle, gravity: initial.gravity })
   const [overlay, setOverlay] = useState<Overlay | null>(null)
   const { time, running, pause, toggle, seek } = usePlayback(initial.time, controls.time.max)
   const { angle, gravity } = settings
-  const { distance } = sampleIncline(settings, time)
-  const paint = useCallback((ctx: CanvasRenderingContext2D) => drawSimulation(ctx, angle, distance, mirrored), [angle, distance, mirrored])
+  const motion=useMemo(()=>trajectory(settings,problem?[]:scan?.shapes??[]),[settings,scan,problem])
+  const {distance}=motion.at(time)
+  const paint = useCallback((ctx: CanvasRenderingContext2D) => drawSimulation(ctx, angle, motion, time), [angle, motion, time])
 
   function apply(result: Scan | null) {
     const measured=result ? scanAngle(result.shapes) : initial.angle
@@ -139,6 +140,7 @@ export function App() {
         {scan && <div className="scan-info">
           <span role="status">{scan.corrected?'Đã chỉnh phối cảnh':'Ảnh gốc'}{ramp && ' · Góc đo '+scanAngle(scan.shapes)+'°'}
           {ramp && (scanAngle(scan.shapes)>45||scanAngle(scan.shapes)<10) && ' · Mô phỏng giới hạn 10–45°'}</span>
+          {motion.blocks.length>0 && <strong>{motion.blocks.length} vật cản</strong>}
           <button onClick={()=>apply(null)}>Dùng hình mẫu</button>
         </div>}
         <section className="scenes pair" aria-label="Đối chiếu bản vẽ và mô phỏng">
@@ -164,7 +166,7 @@ export function App() {
             change={gravity => setSettings(s => ({ ...s, gravity }))}/>
           {timeSlider('time')}
         </section>
-        {!problem && <Metrics settings={settings} time={time}/>}
+        {!problem && <Metrics motion={motion} time={time}/>}
       </main>
       {overlay && (
         <Modal title={titles[overlay]} close={() => setOverlay(null)} large={overlay !== 'help'}>
