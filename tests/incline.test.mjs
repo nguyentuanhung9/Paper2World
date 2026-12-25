@@ -43,3 +43,19 @@ test('all slider limits, forward and backward scrubbing', () => {
     }
   }
 })
+
+import { fitRamp, frame, ballAt } from '../src/experiments/incline/geometry.ts'
+
+test('ball is tangent to the slope and remains visible at every angle', () => {
+  for (let angle = 10; angle <= 45; angle++) {
+    const ramp = fitRamp(angle)
+    assert.ok(Math.abs(calibration(ramp).angle - angle) < 1e-10)
+    for (const s of [0, 0.33, 2, 4]) {
+      const { x, y, radius } = ballAt(ramp, s)
+      const touch = pointAlongRamp(ramp, s)
+      assert.ok(Math.abs(Math.hypot(x - touch.x, y - touch.y) - radius) < 1e-10)
+      assert.ok(x - radius >= 0 && x + radius <= frame.width)
+      assert.ok(y - radius >= 0 && y + radius <= frame.height)
+    }
+  }
+})
