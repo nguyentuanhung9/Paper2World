@@ -1,6 +1,6 @@
 import { calibration, type Point } from '../experiments/incline/model.ts'
 
-export type Kind = 'ball' | 'ramp'
+export type Kind = 'ball' | 'ramp' | 'box' | 'line' | 'gravity'
 export type Shape = { kind: Kind; points: Point[] }
 export type Photo = { width: number; height: number; data: Uint8ClampedArray }
 export type Scan = { photo: Photo; shapes: Shape[]; corrected: boolean }
