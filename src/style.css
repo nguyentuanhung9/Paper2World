@@ -275,3 +275,26 @@ select {flex:1;background:#111421;font:inherit;color:#eef1fc;border:1px solid #4
   .editing {margin-block:9px}
   .edit-panel .primary {flex:none}
 }
+.take-photo {color:#c5cee2;padding:0 7px}
+.take-photo:hover {color:#fff;background:#ffffff09}
+dialog:has(.camera){width:min(94vw,790px)}
+.camera {padding:0 18px 18px;font-size:14px;text-align:center;color:#c0c8dc}
+.finder {display:grid;place-items:center;min-height:185px;max-height:60dvh;position:relative;overflow:hidden;background:#090d15;border-radius:13px;margin-bottom:13px}
+.finder video {display:block;max-width:100%;max-height:60dvh}
+.finder video[hidden]{display:none}
+.finder p {position:absolute;max-width:80%}
+.corners {position:absolute;inset:8%;border:2px dashed #fff9;border-radius:10px;pointer-events:none}
+.cam-actions {margin-top:15px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.cam-actions button {padding:0 13px;min-height:42px}
+@media(max-width:715px) {
+  .take-photo span {display:none}
+  .take-photo {padding:0 4px}
+}
+@media(max-width:399px) {
+  .brand {font-size:17px;gap:5px}
+  .brand svg {width:26px}
+  .sources {gap:4px}
+  .sources .upload {padding-inline:6px;gap:4px}
+  .help {padding-inline:5px;margin-right:-5px}
+}
+@media(max-width:345px) { .brand svg {display:none} }

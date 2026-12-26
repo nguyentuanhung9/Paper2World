@@ -1,3 +1,4 @@
+import { Camera } from './components/Camera'
 import { readPhoto } from './vision/read'
 import { Editor } from './vision/Editor'
 import { invalid } from './vision/edit'
@@ -5,7 +6,7 @@ import { PhotoView } from './vision/PhotoView'
 import { clamp, scanAngle, sourceRamp, warning, type Scan } from './vision/types.ts'
 import { useCallback, useState, useRef, useMemo } from 'react'
 import {
-  ArrowDownToLine, ArrowRight, Box, CircleHelp, Maximize2, Pause,
+  Camera as CameraIcon, ArrowDownToLine, ArrowRight, Box, CircleHelp, Maximize2, Pause,
   ImagePlus, PencilLine, Play, RotateCcw, Timer,
 } from 'lucide-react'
 import { CanvasView } from './canvas/CanvasView'
@@ -37,20 +38,22 @@ function Brand() {
 function Guide() {
   return (
     <div className="guide">
-      <p>Chọn <strong>Tải ảnh</strong> để đọc hình vẽ. Dùng mực đậm, vẽ tròn ở đỉnh tam giác vuông. Để đủ bốn góc tờ giấy trong ảnh. Ảnh được xử lý ngay trên thiết bị.</p>
-      <p>Bản vẽ mẫu giữ nguyên để bạn đối chiếu với mô phỏng. Cạnh nghiêng dài 4 m. Mũi tên đỏ chỉ hướng trọng lực.</p>
-      <h3>Thử thay đổi chuyển động</h3>
-      <p>Kéo thanh trượt hoặc dùng các phím mũi tên sau khi chọn thanh. Chạm vào thanh thời gian để dừng và tua đến thời điểm bất kỳ.</p>
-      <p>Chọn <strong>Chạy</strong> để tiếp tục từ thời điểm hiện tại. Khi hết 2 giây, bạn có thể chạy lại từ đầu. <strong>Đặt lại</strong> khôi phục mẫu 25°, 9.8 m/s² và 0.40 s.</p>
-      <h3>Vì sao bóng dừng ở chân dốc?</h3>
-      <p>Bóng trượt từ trạng thái nghỉ, không lăn. Quãng đường được giới hạn theo chiều dài dốc. Hai đồ thị thể hiện gia tốc dọc dốc và quãng đường trong 2 giây. Chấm sáng đánh dấu thời điểm đang xem.</p>
+      <h3>Từ trang giấy đến mô phỏng</h3>
+      <p>Vẽ một tam giác vuông có đáy ngang, thêm bóng tròn ở đầu cao. Dùng mực đậm. Vẽ đoạn thẳng hoặc chữ nhật cho vật cản và một mũi tên cho hướng trọng lực. Mặc định trọng lực hướng xuống.</p>
+      <p>Chọn <strong>Tải ảnh</strong> hoặc <strong>Chụp ảnh</strong>. Đặt giấy trên nền tương phản, để thấy bốn góc. Ảnh được xử lý ngay trên thiết bị.</p>
+      <p>Mở <strong>Chỉnh hình</strong> để kéo đỉnh, thêm hình, đổi loại hoặc xoá nét thừa. Trên dốc, chấm 1 là đỉnh cao, chấm 2 là chân dốc. Bấm <strong>Áp dụng</strong> để đo lại góc.</p>
+      <h3>Điều khiển thời gian</h3>
+      <p>Kéo thời gian để dừng và tua. Bấm <strong>Chạy</strong> để tiếp tục. <strong>Đặt lại</strong> khôi phục góc từ ảnh và g = 9.8 m/s². Hình mẫu bắt đầu ở 0.40 s, ảnh mới ở 0 s.</p>
+      <h3>Đọc kết quả</h3>
+      <p>Cạnh nghiêng dài 4 m. Nếu chỉ có bóng và dốc, bóng trượt không ma sát và dừng ở cuối dốc. Với trọng lực thẳng xuống và bóng ở đỉnh, ta có</p>
       <div className="formula"><span>a = g · sin θ</span><span>s = min(½ · a · t², 4 m)</span></div>
+      <p>Khi có vật cản, mô phỏng tính va chạm mỗi 1/120 s. Bóng có thể rời dốc. Thẻ gia tốc cho biết thành phần trọng trường dọc dốc. Quãng đường cộng dồn theo quỹ đạo bóng.</p>
     </div>
   )
 }
 
-type Overlay = 'edit' | 'help' | 'paper' | 'simulation'
-const titles = { edit:'Chỉnh nhận diện', help: 'Hướng dẫn', paper: 'Hình vẽ trên giấy', simulation: 'Mô phỏng vật lý' }
+type Overlay = 'camera' | 'edit' | 'help' | 'paper' | 'simulation'
+const titles = { camera:'Chụp hình vẽ', edit:'Chỉnh nhận diện', help: 'Hướng dẫn', paper: 'Hình vẽ trên giấy', simulation: 'Mô phỏng vật lý' }
 
 export function App() {
   const [scan, setScan] = useState<Scan | null>(null)
@@ -121,6 +124,7 @@ export function App() {
               if(file) void load(file)
             }}/>
             <button className="upload" disabled={busy} onClick={()=>upload.current?.click()}><ImagePlus size={18}/>{busy?'Đang đọc…':'Tải ảnh'}</button>
+            <button className="take-photo" aria-label="Chụp ảnh" disabled={busy} onClick={()=>open('camera')}><CameraIcon size={19}/><span>Chụp ảnh</span></button>
             <button aria-label="Hướng dẫn" className="help" onClick={() => open('help')}><CircleHelp size={18}/><span>Hướng dẫn</span></button>
           </div>
         </div>
@@ -173,7 +177,7 @@ export function App() {
       </main>
       {overlay && (
         <Modal title={titles[overlay]} close={() => setOverlay(null)} large={overlay !== 'help'}>
-          {overlay==='edit' && scan ? <Editor scan={scan} save={value=>{apply(value);setOverlay(null)}}/> : overlay === 'help' ? <Guide/> : panels.find(p => p.key === overlay)?.canvas}
+          {overlay==='camera' ? <Camera capture={image=>{setOverlay(null);void load(image)}} browse={()=>{setOverlay(null);upload.current?.click()}}/> : overlay==='edit' && scan ? <Editor scan={scan} save={value=>{apply(value);setOverlay(null)}}/> : overlay === 'help' ? <Guide/> : panels.find(p => p.key === overlay)?.canvas}
           {overlay === 'simulation' && !problem && (
             <div className="zoom-controls">{timeSlider('zoom-time')}{playback}</div>
           )}
