@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  Binary, Blend, ChartNoAxesColumn, ChartSpline, CircleDashed, Grid3X3, ListFilter, ScanLine, Signal, SlidersHorizontal,
   ArrowDownToLine,
   ArrowRight,
   AudioWaveform,
@@ -23,9 +24,13 @@ import { drawPaper } from '../experiments/incline/paper'
 import { all, sections, experiments, incline, initialParams, type Lab } from './catalog'
 import { render } from './render'
 import { Experiment } from './Experiment'
+import {dspGroup,dspLabs} from '../experiments/dsp/catalog'
 import './theme.css'
+import '../experiments/dsp/dsp.css'
 
 const glyphs: Record<string, LucideIcon> = {
+  'lay-mau':ScanLine,'tich-chap':Blend,'tuong-quan':Signal,'mien-z':CircleDashed,
+  dtft:ChartSpline,'dft-fft':ChartNoAxesColumn,'pho-thoi-gian':Grid3X3,'bo-loc-fir':ListFilter,'bo-loc-iir':SlidersHorizontal,
   'nem-xien': Spline,
   'nem-ngang': MoveDownRight,
   'roi-tu-do': ArrowDownToLine,
@@ -53,7 +58,8 @@ function Logo() {
   )
 }
 function Navigation({ active, close }: { active: string; close: () => void }) {
-  return (
+  const dsp=active==='dsp'||dspLabs.some(l=>l.id===active)
+ return (
     <nav className="lab-nav">
       <a
         href="#thu-vien"
@@ -64,9 +70,10 @@ function Navigation({ active, close }: { active: string; close: () => void }) {
         <LayoutGrid size={17} />
         Tất cả thí nghiệm<b>{all.length}</b>
       </a>
-      {sections.map((group) => (
+      <a href="#dsp" className="all-labs go-dsp" onClick={close} aria-current={active==='dsp'?'page':undefined}><Binary size={18}/>Xử lý tín hiệu số<b>{dspLabs.length}</b></a>
+      {(dsp?[dspGroup]:sections.filter(g=>g!==dspGroup)).map((group) => (
         <div key={group}>
-          <h3>{group}</h3>
+          <h3>{group===dspGroup?'Thí nghiệm DSP':group}</h3>
           {all
             .filter((item) => item.group === group)
             .map((item) => {
@@ -102,19 +109,23 @@ function Preview({ lab }: { lab: Lab }) {
     />
   )
 }
-function Gallery() {
-  const [filter, set] = useState('Tất cả')
+function Gallery({dsp}:{dsp:boolean}) {
+  const [filter, set] = useState(dsp?dspGroup:sections[Number(location.hash.split('thu-vien-')[1])]??'Tất cả')
   return (
     <main className="lab-main">
       <div className="lab-intro">
         <div>
-          <h1>Thư viện thí nghiệm</h1>
+          <h1>{filter===dspGroup?'Xử lý tín hiệu số · DSP':'Thư viện thí nghiệm'}</h1>
           <p>Chọn một mô hình để thay đổi thông số và kiểm chứng công thức.</p>
         </div>
       </div>
       <div className="lab-filters">
         {['Tất cả', ...sections].map((group) => (
-          <button key={group} aria-pressed={group === filter} onClick={() => set(group)}>
+          <button key={group} aria-pressed={group === filter} onClick={() => {
+        if(group===dspGroup) location.hash='dsp'
+        else if(dsp)location.hash='thu-vien'+(group==='Tất cả'?'':'-'+sections.indexOf(group))
+        else set(group)
+       }}>
             {group}
           </button>
         ))}
@@ -154,12 +165,12 @@ function Gallery() {
   )
 }
 export function Shell() {
-  const [route, go] = useState(() => location.hash.slice(1)),
+  const [route, go] = useState(() => location.hash.slice(1) || (import.meta.env.MODE==='dsp'?'dsp':'')),
     [drawer, toggle] = useState(false)
   const lab = experiments.find((x) => x.id === route) ?? experiments[0]
-  const gallery = route === 'thu-vien',
+  const gallery = route.startsWith('thu-vien')||route==='dsp',
     ramp = route === incline.id,
-    active = gallery ? 'thu-vien' : ramp ? incline.id : lab.id
+    active = gallery ? route==='dsp'?'dsp':'thu-vien' : ramp ? incline.id : lab.id
   useEffect(() => {
     const handle = () => {
       toggle(false)
@@ -169,7 +180,7 @@ export function Shell() {
     window.addEventListener('hashchange', handle)
     return () => window.removeEventListener('hashchange', handle)
   }, [])
-  const title = gallery ? 'Thư viện' : ramp ? incline.title : lab.title
+  const title = route==='dsp'?'Xử lý tín hiệu số':gallery ? 'Thư viện' : ramp ? incline.title : lab.title
   useEffect(() => {
     document.title = title + ' · Paper2World'
   }, [title])
@@ -192,7 +203,7 @@ export function Shell() {
             {nav}
           </Modal>
         )}
-        {gallery ? <Gallery /> : ramp ? <InclineLab /> : <Experiment key={active} lab={lab} />}
+        {gallery ? <Gallery key={route} dsp={route==="dsp"}/> : ramp ? <InclineLab /> : <Experiment key={active} lab={lab} />}
       </div>
     </div>
   )

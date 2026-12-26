@@ -1,3 +1,4 @@
+import { dspGroup, dspLabs } from '../experiments/dsp/catalog.ts'
 import { flight } from '../experiments/projectiles/model.ts'
 import { collision } from '../experiments/collision/model.ts'
 import { spring, pendulum, standingWave } from '../experiments/oscillations/model.ts'
@@ -30,7 +31,8 @@ export type Lab = {
   hint: string
   trial: Values
   fraction: number
-  axis?: { name: string; unit: string; start: number; step: number }
+  pages?: string
+  axis?: { discrete?: boolean; name: string; unit: string; start: number; step: number }
 }
 const field = (
   key: string,
@@ -246,7 +248,12 @@ export const experiments: Lab[] = [
     ],
     metrics: [i, r, ['critical', 'Góc giới hạn', '°'], ['speed', 'Tốc độ dưới', '10⁶ m/s']],
     plots: [r, ['sinI', 'sin i', ''], ['sinR', 'sin r', '']],
-    formulas: ['n₁ sin i = n₂ sin r', 'Góc phản xạ bằng góc tới', 'i_gh = arcsin(n₂/n₁)  nếu n₁ > n₂', 'v = c/n₂'],
+    formulas: [
+      'n₁ sin i = n₂ sin r',
+      'Góc phản xạ bằng góc tới',
+      'i_gh = arcsin(n₂/n₁)  nếu n₁ > n₂',
+      'v = c/n₂',
+    ],
     question: 'Khi nào tia khúc xạ biến mất?',
     hint: 'Đưa ánh sáng từ thuỷ tinh ra không khí. Tăng góc tới qua 41,81° để thấy phản xạ toàn phần. Dấu gạch biểu thị đại lượng không xác định.',
     trial: { n1: 1.5, n2: 1 },
@@ -280,10 +287,11 @@ export const experiments: Lab[] = [
     fraction: 0.65,
     axis: { name: 'Khoảng vật', unit: 'cm', step: 0.1, start: 1 },
   },
+  ...dspLabs,
 ]
 export const initialParams = (lab: Lab): Values =>
   Object.fromEntries(lab.fields.map((f) => [f.key, f.initial]))
-export const sections = [mech, osc, 'Điện học', opt]
+export const sections = [mech, osc, 'Điện học', opt, dspGroup]
 export const incline = {
   id: 'mat-phang-nghieng',
   group: mech,

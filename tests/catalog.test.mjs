@@ -4,7 +4,7 @@ import { experiments, all, initialParams, sections } from '../src/lab/catalog.ts
 import { viewport } from '../src/experiments/projectiles/viewport.ts'
 
 test('Unique experiment routes and complete navigation', () => {
-  assert.equal(new Set(all.map((e) => e.id)).size, 11)
+  assert.equal(new Set(all.map((e) => e.id)).size, 20)
   for (const lab of all) assert.ok(sections.includes(lab.group))
 })
 for (const lab of experiments) {
@@ -20,6 +20,10 @@ for (const lab of experiments) {
         const s = run.at(t)
         for (const [key] of [...lab.metrics, ...lab.plots]) {
           if (['critical', 'r', 'sinR'].includes(key) && lab.id === 'khuc-xa') continue
+          if (key === 'phase' && s.mag < 1e-10) {
+            assert.ok(Number.isNaN(s.phase))
+            continue
+          }
           assert.ok(Number.isFinite(s[key]), key)
         }
         if (['nem-xien', 'nem-ngang', 'roi-tu-do'].includes(lab.id)) {
