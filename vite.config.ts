@@ -9,7 +9,7 @@ const bundled = [
 
 export default defineConfig({
   base: './',
-  optimizeDeps: { include: ["@techstark/opencv-js"] },
+  optimizeDeps: { include: ["@techstark/opencv-js", "planck"] },
   plugins: [
     react(),
     viteSingleFile(),

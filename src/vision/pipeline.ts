@@ -197,6 +197,7 @@ export function scan(cv: Cv, image: Photo): Scan {
       const shape=secondary(simplify(hull,border*.04),simplify(hull,border*.009),size)
       if(!shape) return
       if(shape.kind==='gravity' && shapes.some(s=>s.kind==='gravity')) return
+      if(shape.kind==='line' && rect.height>h*.82 && rect.width<size*.05) return
       if(shape.kind==='line' && rect.width>w*.82 && rect.height<size*.05) return
       shapes.push(shape)
     })

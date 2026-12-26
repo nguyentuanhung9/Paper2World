@@ -13,7 +13,7 @@ export function joinedRamp(lines: Int32Array, size: number): Shape | undefined {
   segments.sort((a,b)=>b.len-a.len)
   const bases=segments.filter(s=>s.dx>size*.27 && s.dy<s.dx*.1)
   const legs=segments.filter(s=>s.dy>size*.075 && s.dx<s.dy*.14)
-  const tolerance=size*.065
+  const tolerance=size*.11
   for(const s of segments) {
     if(s.dy<s.dx*.14 || s.dy>s.dx*1.25 || s.dx<size*.26) continue
     const [a,b]=s.a.y<s.b.y?[s.a,s.b]:[s.b,s.a]
