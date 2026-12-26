@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type PointerEvent } from 'react'
 import {
   Activity,
   ArrowLeftRight,
@@ -21,6 +21,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
+import { viewport } from '../experiments/projectiles/viewport'
 import { CanvasView } from '../canvas/CanvasView'
 import { Modal } from '../components/Modal'
 import { initialParams, type Lab } from './catalog'
@@ -104,6 +105,10 @@ export function Experiment({ lab }: { lab: Lab }) {
   function trial() {
     const baseline = initialParams(lab)
     reset()
+    window.scrollTo({
+      top: 0,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
     reveal(true)
     if (flight) {
       pin(id === 'nem-xien' ? { ...baseline, ...lab.trial } : baseline)
@@ -113,7 +118,7 @@ export function Experiment({ lab }: { lab: Lab }) {
       if (id === 'thau-kinh') clock.jump(0.16)
     }
   }
-  const screen = (
+  const canvas = (
     <CanvasView
       width={W}
       height={H}
@@ -125,6 +130,31 @@ export function Experiment({ lab }: { lab: Lab }) {
       }}
     />
   )
+  function scrub(e: PointerEvent<HTMLDivElement>) {
+    const box = e.currentTarget.getBoundingClientRect()
+    const view = viewport(s, previous?.at(0))
+    clock.jump(
+      view.seekAt(((e.clientX - box.left) * W) / box.width, ((e.clientY - box.top) * H) / box.height),
+    )
+  }
+  const screen =
+    flight || id === 'roi-tu-do' ? (
+      <div
+        className={'scrub ' + (flight ? 'horizontal' : 'vertical')}
+        title="Kéo để tua quỹ đạo"
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId)
+          scrub(e)
+        }}
+        onPointerMove={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e)
+        }}
+      >
+        {canvas}
+      </div>
+    ) : (
+      canvas
+    )
   const bar = (
     <div className="lab-player">
       {axis ? (
@@ -214,7 +244,12 @@ export function Experiment({ lab }: { lab: Lab }) {
               Mô phỏng
             </h2>
             {hasArrow && (
-              <button className="vector" aria-pressed={vectors} onClick={() => show(!vectors)}>
+              <button
+                className="vector"
+                title="Hiện hoặc ẩn vectơ vận tốc"
+                aria-pressed={vectors}
+                onClick={() => show(!vectors)}
+              >
                 <MoveUpRight size={16} />
                 Vận tốc
               </button>
@@ -238,7 +273,10 @@ export function Experiment({ lab }: { lab: Lab }) {
           {ghost && (
             <div className="lab-compare">
               <span>Đã ghim · {params(lab, ghost)}</span>
-              <span>R = {fmt(previous!.at(0).range)} m</span>
+              <span>
+                R = {fmt(previous!.at(0).range)} m · H = {fmt(previous!.at(0).peak)} m · T ={' '}
+                {fmt(previous!.duration)} s
+              </span>
             </div>
           )}
           {bar}
@@ -300,7 +338,7 @@ export function Experiment({ lab }: { lab: Lab }) {
             {(flight || id === 'roi-tu-do') && (
               <p>
                 Bỏ qua lực cản không khí. Trục đứng hướng lên. Hai trục tự điều chỉnh tỉ lệ để luôn thấy
-                trọn quỹ đạo. Góc ghi trên hình là góc ném thực.
+                trọn quỹ đạo. Góc ghi trên hình là góc ném thực. Kéo trực tiếp trên cảnh để tua chuyển động.
               </p>
             )}
             {id === 'mach-rc' && (

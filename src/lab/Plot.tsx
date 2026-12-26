@@ -12,7 +12,8 @@ export function Plot({ lab, run, t, seek }: Props) {
   const axisUnit = lab.axis?.unit ?? 's'
   const data = useMemo(() => {
     const points = Array.from({ length: 241 }, (_, i) => start + (span * i) / 240)
-    const { hit } = run.at(start)
+    const { hit, critical } = run.at(start)
+    if (critical && critical < run.duration) points.push(critical)
     if (hit) points.push(hit - 1e-8, hit)
     return points.sort((a, b) => a - b).map((x) => ({ x, s: run.at(x) }))
   }, [run, start, span])

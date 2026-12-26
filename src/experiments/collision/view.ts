@@ -32,7 +32,7 @@ export function impact({ c, p, s, t, vectors, run }: Frame) {
   }
   label(
     c,
-    (t < s.hit ? 'Trước va chạm' : 'Sau va chạm') + '   ·   Điểm tiếp xúc lúc ' + fmt(s.hit) + ' s',
+    (t < s.hit ? 'Trước va chạm' : 'Sau va chạm') + '   ·   Chạm nhau lúc ' + fmt(s.hit) + ' s',
     420,
     369,
   )

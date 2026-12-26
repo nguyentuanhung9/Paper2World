@@ -303,9 +303,6 @@
   padding-bottom: 11px;
   border-bottom: 1px solid var(--border);
 }
-.parameters .lab-icon {
-  margin-right: -6px;
-}
 .lab-fields {
   flex: 1;
   display: flex;
@@ -849,5 +846,29 @@
   }
   .plot h2 svg {
     display: none;
+  }
+}
+.lab-player select,
+.plot select {
+  flex: 0 1 auto;
+}
+.lab-player select {
+  width: 78px;
+}
+.plot select {
+  width: auto;
+}
+.scrub.horizontal {
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.scrub.vertical {
+  cursor: ns-resize;
+  touch-action: pan-x;
+}
+@media (max-width: 640px) {
+  .lab-player select {
+    width: 55px;
+    flex-shrink: 0;
   }
 }

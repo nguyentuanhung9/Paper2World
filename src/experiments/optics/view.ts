@@ -48,8 +48,8 @@ export function light({ c, p, s }: Frame) {
   ray(s.i, -1, -1, amber, true)
   if (p.n1 !== p.n2 && s.i > 0) ray(s.i, -1, 1, s.tir ? amber : '#7d9cbf')
   if (!s.tir) ray(s.r, 1, 1, teal)
-  label(c, 'i = ' + fmt(s.i, 1) + '°', 380, 64, amber, 20, 'right')
-  label(c, s.tir ? 'Phản xạ toàn phần' : 'r = ' + fmt(s.r, 1) + '°', 465, 362, teal, 22, 'left')
+  label(c, 'i = ' + fmt(s.i, 1) + '°', 188, 99, amber, 21, 'right')
+  label(c, s.tir ? 'Phản xạ toàn phần' : 'r = ' + fmt(s.r, 1) + '°', 807, 373, teal, 22, 'right')
   dot(c, 420, 210, 5, 'white')
 }
 export function optics({ c, p, s }: Frame) {
