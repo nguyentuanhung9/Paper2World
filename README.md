@@ -1,6 +1,6 @@
 # Paper2World
 
-Paper2World is a browser-based physics lab with **11 interactive experiments**. Draw a ramp and a ball on paper, photograph the sketch, and watch the ball slide down your ramp. Or launch two projectiles at different angles and see how they can land in the same spot.
+Paper2World is a browser-based lab with **20 interactive experiments** spanning physics and digital signal processing. Draw a ramp and a ball on paper, photograph the sketch, and watch the ball slide down your ramp. Compare projectile trajectories, inspect a spectrogram, or drag a pole across the unit circle to test stability.
 
 The interface is in Vietnamese. All simulations and image processing run on your device. The app needs no backend, and the production build fits in a single HTML file.
 
@@ -13,9 +13,11 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The app starts in **Ném xiên** (angled launch). Choose **Tất cả thí nghiệm** (all experiments) to browse the gallery. On a phone, open the menu in the upper-right corner.
+Open the local URL printed by Vite. The standard build starts in **Ném xiên** (angled launch). Choose **Tất cả thí nghiệm** (all experiments) to browse the gallery. On a phone, open the menu in the upper-right corner.
 
 To build the offline version, run `npm run build` and open `dist/index.html` in a browser. The file includes the application code, WebAssembly, and fonts. For live camera access, use localhost or HTTPS and grant camera permission. You can also upload an existing photo.
+
+Use `npm run build:dsp` for a version that opens directly in the DSP gallery. Both builds include all 20 experiments and write to the same `dist/index.html` path.
 
 ## Try your first experiment
 
@@ -30,7 +32,7 @@ Both projectiles land at the same point. The 60° launch reaches three times the
 
 Select **Bỏ ghim** (unpin), change the launch angle, then choose **Ghim quỹ đạo** (pin trajectory) to keep your first path visible while you adjust the second. Try raising the launch point. Do the two angles still give the same range?
 
-## Experiment guide
+## Physics experiments
 
 Append a route to the app URL to open an experiment directly. For example, `#nem-ngang` opens the horizontal launch. The gallery is at `#thu-vien`.
 
@@ -50,7 +52,7 @@ Append a route to the app URL to open an experiment directly. For example, `#nem
 
 ### Controls and data
 
-The ten parameter-based experiments share a set of controls. The inclined plane has a dedicated sketch editor and timeline.
+The ten parameter-based physics experiments share a set of controls. The inclined plane has a dedicated sketch editor and timeline.
 
 - **Adjust a value** with a slider or type a number and press Enter. Changing a parameter pauses playback and preserves your relative position in the run.
 - **Replay motion** at 0.1× to 4× speed. The circular arrow beside Play returns to the start. Drag horizontally across a projectile scene or vertically in free fall to move through time.
@@ -58,6 +60,48 @@ The ten parameter-based experiments share a set of controls. The inclined plane 
 - **Save a trial** in **Sổ tay** (notebook). Each entry stores the parameters and current position for that experiment in browser `localStorage`. If storage is blocked, entries last only until you leave the experiment.
 
 Projectile plots can use different horizontal and vertical scales to fit the flight on screen. Read the numeric launch angle from the controls. Pinned trajectories always share the same axes.
+
+## Digital signal processing
+
+Choose **Xử lý tín hiệu số** in the sidebar or append `#dsp` to the app URL. The DSP gallery contains nine experiments. Select **Quét tự động** to sweep the current sample, frame, or frequency. Drag the cursor for precise measurements. The formula dialog lists related pages in the Vietnamese study notes *DSP – Kiến thức cần nhớ*.
+
+| Experiment | Route | Try this |
+| --- | --- | --- |
+| Sampling and aliasing | `#lay-mau` | Sample a 7 Hz cosine at 10 Hz. The 3 Hz alias passes through the same samples. Raise the rate to 20 Hz. |
+| Discrete convolution | `#tich-chap` | Edit two sequences and compare linear, circular, and zero-padded circular convolution. |
+| Cross-correlation | `#tuong-quan` | Find a delayed 13-sample sequence in noise. Compare the estimated delay with the true delay. |
+| Z-plane | `#mien-z` | Drag a pole across the unit circle and watch the conjugate pair and impulse response change together. |
+| DTFT | `#dtft` | Delay a rectangular pulse. Observe how phase changes while magnitude stays fixed. |
+| DFT and FFT | `#dft-fft` | At 128 Hz with 64 samples, move a component from 16 to 17 Hz to see spectral leakage. |
+| Spectrogram | `#pho-thoi-gian` | Compare crossing chirps and a frequency jump with 32- and 256-sample windows. |
+| FIR filter design | `#bo-loc-fir` | Compare six windows across low-pass, high-pass, band-pass, and band-stop filters. |
+| IIR filter design | `#bo-loc-iir` | Measure the response at the cutoff of a second-order Butterworth filter. Expect about −3.01 dB. |
+
+### Check a convolution by hand
+
+The default sequences are `x = [1, 2, 3, 1]` and `h = [1, −1, 2]`. Both start at index zero. Move the cursor to `n = 2`. The three rows show the input, the reversed and shifted impulse response, and their pointwise products. The sum is `2 − 2 + 3 + 0 = 3`.
+
+| Mode | Length | Output |
+| --- | ---: | --- |
+| Linear | 6 | `[1, 1, 3, 2, 5, 2]` |
+| Circular | 4 | `[6, 3, 3, 2]` |
+| Circular with zero padding | 6 | `[1, 1, 3, 2, 5, 2]` |
+
+Circular mode uses the longer input length. Padding both inputs to `Lₓ + Lₕ − 1` prevents the tail from wrapping into the first samples. To use your own sequences, enter up to ten integers from −9 to 9 per row, separated by spaces. At least one row must contain two or more samples.
+
+### Reading the plots
+
+- The sampling experiment shows one second including both endpoints. The overlaid sinusoid is one possible alias. Exactly two samples per cycle can lose phase information.
+- The Z-plane model is causal with two conjugate poles and a double zero at the origin. Its region of convergence is `|z| > r`. The system is BIBO stable exactly when `r < 1`.
+- The FFT computes the unnormalised forward DFT. The spectrogram uses an eight-sample hop at 512 Hz, shows complete frames only, and scales each one-sided amplitude spectrum by the window sum. The colour scale spans −72 to 0 dB.
+- The DTFT and filter controls express angular frequency in multiples of π radians per sample. Undefined phases appear as a dash. The filter display clips the response curve at −80 dB and uses a numerical floor of −100 dB in the data.
+- DSP signals are generated numerically. The spectrogram extends the DFT and windowing topics with a time-varying example. The [DSP source](src/experiments/dsp) and [numerical tests](tests/dsp.test.mjs) run locally.
+
+### Further reading
+
+- [Georgia Tech DSP First demonstrations](https://dspfirst.gatech.edu/demos.html) cover sampling, signal reconstruction, filter design, and spectrograms.
+- [Georgia Tech pole and zero demonstrations](https://www.dspfirst.gatech.edu/chapters/08feedbac/demos/overview.html) connect pole locations with impulse and frequency responses.
+- [Johns Hopkins Joy of Convolution](https://pages.jh.edu/signals/discreteconv2/) illustrates the sliding product and sum in discrete time.
 
 ## From a paper sketch to a simulation
 
@@ -102,6 +146,7 @@ The app uses React, TypeScript, and Vite. Canvas 2D renders the scenes, and SVG 
 | `npm test` | Run the [Node.js tests](tests) for the models, geometry, image recognition, and editing. |
 | `npm run typecheck` | Check TypeScript without generating output. |
 | `npm run build` | Type-check and produce the offline HTML file. |
+| `npm run build:dsp` | Build the same app with the DSP gallery as its start page. |
 | `npm run preview` | Serve the production build locally. |
 
 ### Add an experiment
