@@ -1,53 +1,112 @@
-# Paper2World · Phòng thí nghiệm vật lý
+# Paper2World
 
-11 thí nghiệm tương tác bằng tiếng Việt trong một ứng dụng React + TypeScript + Vite. Các mô phỏng, đồ thị, sổ tay và nhận diện ảnh đều hoạt động trên trình duyệt. Trang đầu mở bài **Ném xiên**. Chọn **Tất cả thí nghiệm** để xem thư viện hoặc mở menu trên điện thoại.
+Paper2World is a browser-based physics lab with **11 interactive experiments**. Draw a ramp and a ball on paper, photograph the sketch, and watch the ball slide down your ramp. Or launch two projectiles at different angles and see how they can land in the same spot.
 
-| Chủ đề | Thí nghiệm | Gợi ý quan sát |
-| --- | --- | --- |
-| Cơ học | Ném xiên, ném ngang, rơi tự do | So sánh hai góc ném, thay đổi trọng trường, đo thời gian bay |
-| Cơ học | Mặt phẳng nghiêng, va chạm 1D | Đọc hình vẽ trên giấy, kiểm tra bảo toàn động lượng |
-| Dao động và sóng | Con lắc đơn, con lắc lò xo, sóng dừng | Đo chu kỳ, đổi khối lượng, đếm nút và bụng sóng |
-| Điện học | Mạch RC | Nạp và xả tụ, đo điện áp tại một hằng số thời gian |
-| Quang học | Khúc xạ ánh sáng, thấu kính hội tụ | Phản xạ toàn phần, ảnh thật và ảnh ảo |
+The interface is in Vietnamese. All simulations and image processing run on your device. The app needs no backend, and the production build fits in a single HTML file.
 
-## Chạy nhanh
+## Quick start
 
-Mở bản HTML đã dựng hoặc dùng Node.js 24 và npm trong thư mục dự án.
+Use **Node.js 24 or later** and npm. From the project root, run the following commands.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Mở địa chỉ localhost mà Vite hiển thị. Dùng `npm test` để kiểm thử. Chạy `npm run build` để kiểm tra kiểu và tạo tệp ngoại tuyến `dist/index.html` có sẵn WebAssembly và phông chữ.
+Open the local URL printed by Vite. The app starts in **Ném xiên** (angled launch). Choose **Tất cả thí nghiệm** (all experiments) to browse the gallery. On a phone, open the menu in the upper-right corner.
 
-## Thử ngay trong trình duyệt
+To build the offline version, run `npm run build` and open `dist/index.html` in a browser. The file includes the application code, WebAssembly, and fonts. For live camera access, use localhost or HTTPS and grant camera permission. You can also upload an existing photo.
 
-- **Ném xiên**. Bấm **Thử ngay** để so sánh 30° với 60° ở 20 m/s, từ mặt đất và g = 9,8 m/s². Tầm xa của cả hai là 35,35 m. Độ cao cực đại lần lượt là 5,10 m và 15,31 m. Muốn so sánh bộ giá trị khác, chọn **Bỏ ghim**, đổi thông số, rồi **Ghim quỹ đạo**.
-- **Ném ngang**. Tăng gấp đôi vận tốc đầu và xem thời gian bay khi giữ nguyên độ cao. Kéo trực tiếp trên cảnh để tua. Ném xiên và ném ngang dùng vị trí ngang, rơi tự do dùng độ cao. Các trục có thể khác tỉ lệ để hiển thị trọn đường bay, cả hai quỹ đạo dùng chung hệ trục. Góc hiển thị bằng số là góc vật lý thực.
-- **Điều khiển**. Bài động mở ở một thời điểm minh hoạ. Chọn nút mũi tên xoay cạnh nút phát để về đầu. Kéo thanh trượt hoặc nhập số rồi nhấn Enter. Khi điều chỉnh tham số, mô phỏng dừng và giữ cùng tỉ lệ tiến trình. Hai bài quang học dùng góc tới hoặc khoảng vật làm biến độc lập.
-- **Đồ thị**. Chọn đại lượng rồi kéo con trỏ trên đường biểu diễn. Nút tải xuống xuất bảng CSV có đơn vị. **Sổ tay** lưu thông số và vị trí hiện tại theo từng bài mới trong localStorage. Nếu trình duyệt chặn lưu trữ, các lần lưu chỉ tồn tại khi còn mở bài. Dùng localhost nếu muốn địa chỉ lưu trữ ổn định.
-- **Khúc xạ**. Thử truyền sáng từ thuỷ tinh ra không khí, tăng góc tới vượt 41,81°. Khi phản xạ toàn phần, góc khúc xạ không xác định và được hiển thị bằng dấu gạch.
-- **Thấu kính**. Đưa vật về đúng tiêu điểm. Hai tia ló song song, ảnh ở vô cực. Dấu âm ở khoảng ảnh biểu thị ảnh ảo, dấu âm ở độ phóng đại biểu thị ảnh ngược chiều.
+## Try your first experiment
 
-## Kiến trúc
+In **Ném xiên**, select **Thử ngay** (try it). The app draws two trajectories on the same axes. Both projectiles start at ground level at 20 m/s under a gravitational acceleration of 9.8 m/s².
 
-- Mỗi nhóm trong `src/experiments` tách mô hình số và bộ vẽ Canvas. Các mô hình mới trả về khoảng khảo sát và hàm lấy trạng thái theo biến độc lập. Đăng ký bài trong `src/lab/catalog.ts`, ánh xạ bộ vẽ trong `src/lab/render.ts` và thêm biểu tượng ở `src/lab/Shell.tsx`. Mỗi bài có đường dẫn theo hash như `#nem-xien`, `#nem-ngang` hoặc `#mat-phang-nghieng`.
-- `src/lab` dùng chung bộ điều khiển, đồng hồ phát, đồ thị và sổ tay. Các bài mới dùng mô hình lý tưởng, bỏ qua lực cản và hao hụt ngoài phần va chạm được quy định bởi hệ số đàn hồi. Con lắc đơn dùng phương trình phi tuyến, tích phân Runge–Kutta bậc 4 với bước 1/240 s. Mạch RC nhập kΩ và µF. Thấu kính mỏng dùng cm.
-- Camera và OpenCV.js chỉ dùng ở bài mặt phẳng nghiêng. Các bài còn lại thay đổi thông số trực tiếp. Không gửi ảnh đến máy chủ.
+| Launch angle | Range | Peak height | Flight time |
+| --- | ---: | ---: | ---: |
+| 30° | 35.35 m | 5.10 m | 2.04 s |
+| 60° | 35.35 m | 15.31 m | 3.53 s |
 
-## Mặt phẳng nghiêng
+Both projectiles land at the same point. The 60° launch reaches three times the height and stays in the air longer. For equal launch and landing heights, the range is `v₀² sin(2θ) / g`. Complementary angles give the same value of `sin(2θ)`.
 
-1. Khi mở bài Mặt phẳng nghiêng, kiểm tra góc 25°, g = 9.8 m/s² và t = 0.40 s. Gia tốc phải bằng **4.14 m/s²**, quãng đường **0.33 m**.
-2. Bấm **Thử vật cản**. Ứng dụng vẽ một ảnh mới rồi chạy nhận diện trên chính ảnh đó. Bấm **Chạy** và kéo thanh thời gian về trước lúc va chạm.
-3. Chọn **Chỉnh hình**, kéo đỉnh hoặc đổi loại vật cản. Bấm **Áp dụng**. Chọn **Dùng hình mẫu** để trở về thí nghiệm ban đầu.
-4. Muốn dùng hình của mình, vẽ một tam giác vuông có đáy ngang, một quả bóng ở đầu cao, vài vật cản và một mũi tên chỉ trọng lực nếu cần. Dùng bút đậm trên giấy sáng. Chụp gần song song, để thấy bốn góc giấy trên nền tương phản.
-5. Chọn **Tải ảnh** hoặc **Chụp ảnh**. Nếu trình duyệt chặn camera, dùng HTTPS hoặc localhost, cấp quyền camera hoặc chọn ảnh từ máy. Camera tắt sau khi chụp, khi đóng cửa sổ hoặc khi chuyển sang trang khác.
+Select **Bỏ ghim** (unpin), change the launch angle, then choose **Ghim quỹ đạo** (pin trajectory) to keep your first path visible while you adjust the second. Try raising the launch point. Do the two angles still give the same range?
 
-### Quy ước và giới hạn
+## Experiment guide
 
-- OpenCV.js chạy trong Web Worker. Khi tìm được biên giấy, ứng dụng hiệu chỉnh phối cảnh. Sau đó dùng ngưỡng thích nghi, lọc dòng kẻ, tìm HoughCircles, xoá bóng, nối nét, xét đường bao và đoạn thẳng. Ảnh quá tối, nhòe, nhiều chữ, nét đứt lớn hoặc hình chồng lấn có thể làm sai kết quả. Hãy kiểm tra đường viền trước khi chạy.
-- Mỗi cảnh hỗ trợ một bóng, một dốc và tối đa một hướng trọng lực. Chấm 1 và 2 của dốc đánh dấu đỉnh cao và chân dốc. Chiều dài cạnh nghiêng quy ước 4 m. Góc mô phỏng giới hạn từ 10° đến 45°.
-- Bóng trượt không ma sát. Với bóng ở đỉnh, trọng lực hướng xuống và không có vật cản, dùng `a = g sin θ` và `s = min(½at², 4)`. Nếu bắt đầu giữa dốc, quãng đường dừng ở phần dốc còn lại. Mũi tên khác hướng sẽ thay đổi hình chiếu của trọng lực.
-- Với vật cản, Planck.js tính theo mét với bước 1/120 s trong 2 s. Lưu 241 trạng thái kể cả ban đầu. Nội suy hai trạng thái lân cận khi tua. Thẻ quãng đường cộng dồn dọc quỹ đạo, kể cả sau khi rời dốc. Thẻ gia tốc biểu thị thành phần trọng trường dọc dốc, không bao gồm lực va chạm.
-- Các mô-đun trong `src/vision` đọc ảnh và chỉnh hình. `src/experiments/incline` chứa mô hình, hình học, mô phỏng và đồ thị. `src/canvas` và `src/components` dùng chung cho các thí nghiệm khác. Các kiểm thử trong `tests` chạy trực tiếp với Node.js, gồm ảnh tổng hợp và va chạm.
+Append a route to the app URL to open an experiment directly. For example, `#nem-ngang` opens the horizontal launch. The gallery is at `#thu-vien`.
+
+| Topic | Experiment | Route | What to investigate |
+| --- | --- | --- | --- |
+| Mechanics | Angled launch | `#nem-xien` | Compare the range and peak height of two trajectories. |
+| Mechanics | Horizontal launch | `#nem-ngang` | Double the launch speed while keeping the drop height fixed. |
+| Mechanics | Free fall | `#roi-tu-do` | Compare fall times on Earth, the Moon, and Mars. |
+| Mechanics | Inclined plane | `#mat-phang-nghieng` | Turn a sketch into a simulation and add obstacles. |
+| Mechanics | One-dimensional collision | `#va-cham` | Track momentum and kinetic energy as restitution changes. |
+| Oscillations | Simple pendulum | `#con-lac-don` | Measure how the release angle affects the period. |
+| Oscillations | Mass on a spring | `#lo-xo` | Watch energy shift between kinetic and elastic potential energy. |
+| Waves | Standing wave | `#song-dung` | Count nodes and antinodes on a string with fixed ends. |
+| Electricity | RC circuit | `#mach-rc` | Measure the capacitor voltage after one time constant. |
+| Optics | Refraction | `#khuc-xa` | Find the critical angle for total internal reflection. |
+| Optics | Converging lens | `#thau-kinh` | Move the object through the focal point and compare real and virtual images. |
+
+### Controls and data
+
+The ten parameter-based experiments share a set of controls. The inclined plane has a dedicated sketch editor and timeline.
+
+- **Adjust a value** with a slider or type a number and press Enter. Changing a parameter pauses playback and preserves your relative position in the run.
+- **Replay motion** at 0.1× to 4× speed. The circular arrow beside Play returns to the start. Drag horizontally across a projectile scene or vertically in free fall to move through time.
+- **Explore a graph** by selecting a quantity and dragging across the plot. The optics experiments use incidence angle or object distance as the independent variable. The download button exports a CSV with units in the column headings.
+- **Save a trial** in **Sổ tay** (notebook). Each entry stores the parameters and current position for that experiment in browser `localStorage`. If storage is blocked, entries last only until you leave the experiment.
+
+Projectile plots can use different horizontal and vertical scales to fit the flight on screen. Read the numeric launch angle from the controls. Pinned trajectories always share the same axes.
+
+## From a paper sketch to a simulation
+
+The **Mặt phẳng nghiêng** (inclined plane) experiment is the only one that reads drawings. To try the recognition pipeline without a camera, choose **Thử vật cản** (try obstacles). The app generates a sample drawing and processes it just like an uploaded photo.
+
+1. Draw a right triangle with a horizontal base and a ball near the upper end of the slope. Use dark ink on light paper. Add rectangles or straight lines for fixed obstacles. An optional arrow sets the gravity direction.
+2. Keep the camera parallel to the page and include all four corners against a contrasting background. Choose **Chụp ảnh** (take a photo) or **Tải ảnh** (upload a photo).
+3. Check the outlines over the image. Select **Chỉnh hình** (edit shapes) to drag vertices or correct a shape type. The first two ramp points mark the top and bottom of the slope. Choose **Áp dụng** (apply).
+4. Press **Chạy** (run). Drag the timeline back to inspect a collision. Choose **Dùng hình mẫu** (use sample) to return to the original ramp.
+
+### How recognition works
+
+[OpenCV.js runs in a Web Worker](src/vision/worker.ts). When the page boundary is visible, the [image pipeline](src/vision/pipeline.ts) corrects perspective, compensates for uneven lighting, and filters out ruled lines. It searches for the ball with `HoughCircles` before detecting the ramp. Removing the circle and reconnecting broken strokes helps separate a ball touching the slope from the triangle beneath it.
+
+Each scene supports one ball, one ramp, and an optional gravity arrow. Gravity points down by default. Blur, low contrast, handwriting, large gaps, or overlapping shapes can confuse detection. Check the overlay before running the simulation. Photos stay on the device, and the camera stops after capture, when the dialog closes, or when the page is hidden.
+
+### Physics and reference values
+
+The sloped edge represents **4 m** and sets the pixel-to-metre scale. The simulated incline angle ranges from 10° to 45°. The ball slides without friction or rotation.
+
+- **Clear ramp.** Starting from rest at the top with gravity pointing down, acceleration is `a = g sin θ` and distance is `s = min(½at², 4 m)`. A lower starting point shortens the remaining travel. A custom gravity arrow changes the acceleration component along the slope.
+- **Ramp with obstacles.** [Planck.js](src/experiments/incline/motion.ts) advances the scene in metres at a fixed 1/120 s step. A two-second run stores 241 states including the initial state. Seeking interpolates between adjacent states. Distance tracks the full path, including travel beyond the ramp. The acceleration card shows the component of gravity along the slope and excludes collision forces.
+
+The default sample uses **25°**, **9.8 m/s²**, and **0.40 s**. It should display **4.14 m/s²** for acceleration and **0.33 m** for distance.
+
+## Model assumptions
+
+- Projectile motion and free fall assume uniform gravity and zero air resistance.
+- The collision model uses a coefficient of restitution between 0 and 1.
+- The simple pendulum solves the nonlinear equation with fourth-order Runge–Kutta integration at 1/240 s intervals.
+- The RC circuit accepts resistance in kΩ and capacitance in µF. Current is positive when it flows into the capacitor's positive plate.
+- The thin-lens model uses centimetres. Negative image distance indicates a virtual image. Negative magnification indicates an inverted image. At the focal point the outgoing rays are parallel and the image is at infinity.
+- In the refraction experiment, a dash marks an undefined quantity. For light travelling from glass with index 1.5 into air with index 1.0, total internal reflection begins above approximately 41.81°.
+
+## Development
+
+The app uses React, TypeScript, and Vite. Canvas 2D renders the scenes, and SVG renders the interactive plots.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Vite development server. |
+| `npm test` | Run the [Node.js tests](tests) for the models, geometry, image recognition, and editing. |
+| `npm run typecheck` | Check TypeScript without generating output. |
+| `npm run build` | Type-check and produce the offline HTML file. |
+| `npm run preview` | Serve the production build locally. |
+
+### Add an experiment
+
+1. Create a model under [`src/experiments`](src/experiments). Follow the [model interface](src/lab/physics.ts) and return a `duration` and an `at(t)` function that computes the state at any point in the run.
+2. Write a Canvas renderer for the model. The [projectile model](src/experiments/projectiles/model.ts) and its [renderer](src/experiments/projectiles/view.ts) show how to keep numerical calculations separate from drawing.
+3. Register the route, parameters, metrics, plots, formulas, and guided trial in the [catalog](src/lab/catalog.ts). Connect the [renderer](src/lab/render.ts) and add a [navigation icon](src/lab/Shell.tsx).
+4. Add reference values and boundary cases under [`tests`](tests). Run `npm test` and `npm run build` before opening a pull request.
