@@ -1,0 +1,204 @@
+.lab-nav .go-dsp {
+  background: #252239;
+  color: #d3bdff;
+  margin-top: 8px;
+}
+.lab-nav .go-dsp b {
+  background: #393254;
+}
+.dsp-main .lab-intro {
+  margin-bottom: 17px;
+}
+.dsp-path,
+.dsp-navigation,
+.dsp-navigation a,
+.dsp-readout,
+.dsp-select {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.dsp-path {
+  font-size: 12px;
+  color: var(--slate);
+  margin-bottom: 10px;
+  font-weight: 550;
+}
+.dsp-path a {
+  color: #bba4ff;
+}
+.dsp-navigation {
+  margin-top: 20px;
+  justify-content: space-between;
+}
+.dsp-navigation a {
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--slate);
+  padding: 8px 0;
+}
+.dsp-navigation a:hover,
+.dsp-path a:hover {
+  color: var(--mint);
+}
+.dsp-action {
+  color: var(--slate);
+  font-size: 12px;
+}
+.dsp-inspector {
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.pole-drag {
+  cursor: crosshair;
+  touch-action: none;
+}
+.dsp-main .stage {
+  background: #0d192c;
+}
+.dsp-main .lab-player {
+  padding: 9px 18px;
+}
+.dsp-main .lab-player b {
+  min-width: 54px;
+  text-align: right;
+  color: var(--mint);
+}
+.dsp-main .lab-player .lab-play {
+  min-height: 35px;
+  width: 35px;
+  height: 35px;
+}
+.dsp-readout {
+  background: #101722;
+  border-top: 1px solid var(--border);
+  padding: 12px 19px;
+  color: #c9d9e9;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+  gap: 12px;
+}
+.dsp-readout svg {
+  color: var(--mint);
+  flex-shrink: 0;
+}
+.dsp-readout span {
+  display: block;
+}
+.dsp-readout b {
+  color: #ffbd74;
+}
+.dsp-editor input,
+.dsp-select select {
+  font: inherit;
+  background: #0e1622;
+  border-radius: 8px;
+  border: 1px solid #314153;
+  padding: 9px;
+  color: #e5f1ff;
+  width: 100%;
+  margin-top: 6px;
+}
+.dsp-select select {
+  font-size: 13px;
+  margin: 0;
+  max-width: 58%;
+}
+.dsp-select,
+.dsp-editor label {
+  font-size: 13px;
+  font-weight: 550;
+  color: #d8e2f0;
+}
+.dsp-select {
+  justify-content: space-between;
+  min-height: 48px;
+}
+.dsp-editor input {
+  font-size: 16px;
+  cursor: text;
+}
+.dsp-editor label {
+  display: block;
+  margin: 0 0 12px;
+}
+.dsp-editor p,
+.dsp-note {
+  color: var(--slate);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.dsp-editor p.bad {
+  color: #ff9298;
+}
+.dsp-editor button {
+  margin: 14px 0 5px;
+  width: 100%;
+}
+.dsp-main .lab-choice {
+  margin-bottom: 7px;
+}
+.dsp-main .lab-fields {
+  justify-content: space-evenly;
+}
+.dsp-main .lab-tools button {
+  font-weight: 550;
+}
+.dsp-main .plot svg {
+  touch-action: pan-y;
+}
+@media (max-width: 865px) {
+  .dsp-editor {
+    grid-column: 1/-1;
+  }
+  .dsp-main .lab-fields {
+    align-items: center;
+  }
+  .dsp-main .lab-choice {
+    width: 100%;
+  }
+  .dsp-main .lab-field,
+  .dsp-editor,
+  .dsp-select {
+    width: 100%;
+  }
+}
+@media (max-width: 640px) {
+  .dsp-main .lab-player {
+    padding: 8px 10px;
+    gap: 9px;
+    font-size: 12px;
+  }
+  .dsp-main .lab-player b {
+    min-width: 37px;
+  }
+  .dsp-main .lab-player .lab-play {
+    width: 31px;
+    height: 31px;
+    min-height: 31px;
+  }
+  .dsp-path {
+    margin-bottom: 7px;
+  }
+  .dsp-navigation a {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .dsp-readout {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+  .dsp-action {
+    font-size: 11px;
+  }
+  .dsp-main .lab-intro h1 {
+    font-size: 24px;
+  }
+  .dsp-select {
+    font-size: 14px;
+  }
+  .dsp-main .stat {
+    padding-inline: 11px;
+  }
+}

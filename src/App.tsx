@@ -31,21 +31,6 @@ import { drawSimulation } from './experiments/incline/simulation'
 import { Metrics } from './experiments/incline/Metrics'
 import './style.css'
 
-function Brand() {
-  return (
-    <div className="brand">
-      <svg width="39" height="38" viewBox="0 0 40 38" fill="none" aria-hidden="true">
-        <path d="M3 30 37 30 20 36Z" fill="#7968e9" />
-        <path d="M3 28V9L37 28H3Z" fill="#b8a7ff" />
-        <path d="M3 28 15 20 37 28Z" fill="#8e75fd" />
-        <circle cx="16" cy="8" r="6.1" fill="#ffac48" />
-      </svg>
-      <span>
-        Paper<span>2</span>World
-      </span>
-    </div>
-  )
-}
 
 function Guide() {
   return (
@@ -98,7 +83,7 @@ const titles = {
   simulation: 'Mô phỏng vật lý',
 }
 
-export function App() {
+export function InclineLab() {
   const [scan, setScan] = useState<Scan | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -199,7 +184,7 @@ export function App() {
     <>
       <header className="topbar">
         <div className="wrap">
-          <Brand />
+          <span className="lab-scan-title">Nhận diện hình vẽ</span>
           <div className="sources">
             <input
               hidden
