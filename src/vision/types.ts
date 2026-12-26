@@ -8,7 +8,7 @@ export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 export const point = (x: number, y: number) => ({ x, y })
 export const clamp = (x: number, low: number, high: number) => Math.max(low, Math.min(high, x))
 export function sourceRamp(shapes: Shape[]) {
-  const p = shapes.find(s => s.kind === 'ramp')?.points
+  const p = shapes.find((s) => s.kind === 'ramp')?.points
   return p && { top: p[0], foot: p[1] }
 }
 export function scanAngle(shapes: Shape[]) {
@@ -17,7 +17,9 @@ export function scanAngle(shapes: Shape[]) {
 }
 export function warning(shapes: Shape[]) {
   const missing: string[] = []
-  if (!shapes.some(s => s.kind === 'ball')) missing.push('bóng')
+  if (!shapes.some((s) => s.kind === 'ball')) missing.push('bóng')
   if (!sourceRamp(shapes)) missing.push('mặt dốc')
-  return missing.length ? 'Không tìm thấy ' + missing.join(' và ') + '. Chọn “Chỉnh hình” để thêm hoặc sửa hình.' : ''
+  return missing.length
+    ? 'Không tìm thấy ' + missing.join(' và ') + '. Chọn “Chỉnh hình” để thêm hoặc sửa hình.'
+    : ''
 }

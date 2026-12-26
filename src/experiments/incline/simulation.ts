@@ -65,27 +65,29 @@ function surface(ctx: CanvasRenderingContext2D, ramp: Ramp, angle: number, verte
   const labelRadius = Math.max(arcRadius + 33, 14 / Math.sin(theta / 2))
   const flip = ctx.getTransform().a < 0
   ctx.save()
-  ctx.translate(foot.x - Math.cos(theta/2)*labelRadius,foot.y - Math.sin(theta/2)*labelRadius)
-  if(flip) ctx.scale(-1,1)
-  ctx.fillText(angle + '°',0,0)
+  ctx.translate(foot.x - Math.cos(theta / 2) * labelRadius, foot.y - Math.sin(theta / 2) * labelRadius)
+  if (flip) ctx.scale(-1, 1)
+  ctx.fillText(angle + '°', 0, 0)
   ctx.restore()
 
   ctx.save()
   const shift = Math.min(25, height * 0.3)
-  ctx.translate(top.x + 0.36 * surfaceWidth - shift * Math.sin(theta),
-                top.y + 0.36 * height + shift * Math.cos(theta))
+  ctx.translate(
+    top.x + 0.36 * surfaceWidth - shift * Math.sin(theta),
+    top.y + 0.36 * height + shift * Math.cos(theta),
+  )
   ctx.rotate(theta)
-  if(flip) ctx.scale(-1,1)
+  if (flip) ctx.scale(-1, 1)
   ctx.font = '550 18px "Inter Variable", sans-serif'
   ctx.fillStyle = '#b6dcff'
   ctx.fillText(rampLengthLabel(), 0, 0)
   ctx.restore()
 }
 
-function drawBall(ctx: CanvasRenderingContext2D, {x,y}: Point, r:number, g:Point) {
+function drawBall(ctx: CanvasRenderingContext2D, { x, y }: Point, r: number, g: Point) {
   const paint = ctx.createRadialGradient(x - r * 0.36, y - r * 0.47, r * 0.06, x, y, r * 1.03)
   paint.addColorStop(0, '#ffdf8a')
-  paint.addColorStop(.44, '#ffad36')
+  paint.addColorStop(0.44, '#ffad36')
   paint.addColorStop(1, '#ef701a')
   ctx.save()
   ctx.shadowColor = '#fa861d4d'
@@ -99,62 +101,68 @@ function drawBall(ctx: CanvasRenderingContext2D, {x,y}: Point, r:number, g:Point
   ctx.strokeStyle = '#ffcb6c'
   ctx.stroke()
 
-  const ax=clamp(x+r+32,37,frame.width-42)
-  const ay=clamp(y-5,32,frame.height-32)
-  ctx.lineWidth=3
-  ctx.lineJoin='round'
-  ctx.lineCap='round'
-  ctx.strokeStyle='#ff6e6b'
+  const ax = clamp(x + r + 32, 37, frame.width - 42)
+  const ay = clamp(y - 5, 32, frame.height - 32)
+  ctx.lineWidth = 3
+  ctx.lineJoin = 'round'
+  ctx.lineCap = 'round'
+  ctx.strokeStyle = '#ff6e6b'
   ctx.save()
-  ctx.translate(ax,ay)
-  ctx.rotate(Math.atan2(-g.x,g.y))
+  ctx.translate(ax, ay)
+  ctx.rotate(Math.atan2(-g.x, g.y))
   ctx.beginPath()
-  ctx.moveTo(0,-21)
-  ctx.lineTo(0,21)
-  ctx.moveTo(-7,12)
-  ctx.lineTo(0,21)
-  ctx.lineTo(7,12)
+  ctx.moveTo(0, -21)
+  ctx.lineTo(0, 21)
+  ctx.moveTo(-7, 12)
+  ctx.lineTo(0, 21)
+  ctx.lineTo(7, 12)
   ctx.stroke()
   ctx.restore()
-  ctx.fillStyle=ctx.strokeStyle
-  ctx.font='italic 600 20px "Inter Variable", sans-serif'
-  ctx.translate(ax+18*g.y,ay-18*g.x)
-  if(ctx.getTransform().a<0) ctx.scale(-1,1)
-  ctx.fillText('g',0,0)
+  ctx.fillStyle = ctx.strokeStyle
+  ctx.font = 'italic 600 20px "Inter Variable", sans-serif'
+  ctx.translate(ax + 18 * g.y, ay - 18 * g.x)
+  if (ctx.getTransform().a < 0) ctx.scale(-1, 1)
+  ctx.fillText('g', 0, 0)
 }
 
-export function drawSimulation(ctx: CanvasRenderingContext2D, angle:number, motion:Motion, time:number) {
-  const {foot,corner,radius,unit,blocks,mirrored}=motion
-  const {position}=motion.at(time)
-  const ref=fitRamp(angle)
-  const normal=calibration(ref).pixelsPerMetre
+export function drawSimulation(ctx: CanvasRenderingContext2D, angle: number, motion: Motion, time: number) {
+  const { foot, corner, radius, unit, blocks, mirrored } = motion
+  const { position } = motion.at(time)
+  const ref = fitRamp(angle)
+  const normal = calibration(ref).pixelsPerMetre
   // Expand the camera only when necessary to follow a free ball beyond the ramp.
-  const pts=[point(0,0),foot,corner,...blocks.flat(),position]
-  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y)
-  const left=Math.min(...xs,position.x-radius), right=Math.max(...xs,position.x+radius)
-  const top=Math.min(...ys,position.y-radius), bottom=Math.max(...ys,position.y+radius)
-  const scale=Math.min(normal,438/(right-left),242/(bottom-top))
-  const x0=clamp(ref.top.x,41-left*scale,499-right*scale)
-  const y0=clamp(ref.top.y,29-top*scale,271-bottom*scale)
-  const screen=(p:Point)=>point(x0+p.x*scale,y0+p.y*scale)
+  const pts = [point(0, 0), foot, corner, ...blocks.flat(), position]
+  const xs = pts.map((p) => p.x),
+    ys = pts.map((p) => p.y)
+  const left = Math.min(...xs, position.x - radius),
+    right = Math.max(...xs, position.x + radius)
+  const top = Math.min(...ys, position.y - radius),
+    bottom = Math.max(...ys, position.y + radius)
+  const scale = Math.min(normal, 438 / (right - left), 242 / (bottom - top))
+  const x0 = clamp(ref.top.x, 41 - left * scale, 499 - right * scale)
+  const y0 = clamp(ref.top.y, 29 - top * scale, 271 - bottom * scale)
+  const screen = (p: Point) => point(x0 + p.x * scale, y0 + p.y * scale)
   grid(ctx)
-  if(mirrored){ctx.translate(frame.width,0);ctx.scale(-1,1)}
-  surface(ctx,{top:point(x0,y0),foot:screen(foot)},angle,screen(corner))
-  for(const block of blocks) {
+  if (mirrored) {
+    ctx.translate(frame.width, 0)
+    ctx.scale(-1, 1)
+  }
+  surface(ctx, { top: point(x0, y0), foot: screen(foot) }, angle, screen(corner))
+  for (const block of blocks) {
     ctx.beginPath()
-    for(const p of block) {
-      const {x,y}=screen(p)
-      ctx.lineTo(x,y)
+    for (const p of block) {
+      const { x, y } = screen(p)
+      ctx.lineTo(x, y)
     }
-    if(block.length>2) {
+    if (block.length > 2) {
       ctx.closePath()
-      ctx.fillStyle='#24625f'
+      ctx.fillStyle = '#24625f'
       ctx.fill()
     }
-    ctx.lineCap='round'
-    ctx.strokeStyle='#6de5cc'
-    ctx.lineWidth=block.length>2?2.5:4
+    ctx.lineCap = 'round'
+    ctx.strokeStyle = '#6de5cc'
+    ctx.lineWidth = block.length > 2 ? 2.5 : 4
     ctx.stroke()
   }
-  drawBall(ctx,screen(position),radius*scale,unit)
+  drawBall(ctx, screen(position), radius * scale, unit)
 }
