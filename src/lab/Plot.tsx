@@ -10,13 +10,15 @@ export function Plot({ lab, run, t, seek }: Props) {
   const start = lab.axis?.start ?? 0,
     span = run.duration - start
   const axisUnit = lab.axis?.unit ?? 's'
+  const discrete = lab.axis?.discrete
+  const divisions = discrete ? span : lab.pages ? 1000 : 240
   const data = useMemo(() => {
-    const points = Array.from({ length: 241 }, (_, i) => start + (span * i) / 240)
+    const points = Array.from({ length: divisions + 1 }, (_, i) => start + (span * i) / divisions)
     const { hit, critical } = run.at(start)
     if (critical && critical < run.duration) points.push(critical)
     if (hit) points.push(hit - 1e-8, hit)
     return points.sort((a, b) => a - b).map((x) => ({ x, s: run.at(x) }))
-  }, [run, start, span])
+  }, [run, start, span, divisions])
   const graph = useMemo(() => {
     const rows = data.filter((r) => Number.isFinite(r.s[key])),
       ys = rows.map((r) => r.s[key])
@@ -29,11 +31,17 @@ export function Plot({ lab, run, t, seek }: Props) {
     const X = (v: number) => 74 + (602 * (v - start)) / span,
       Y = (v: number) => 18 + (125 * (max - v)) / (max - min)
     const path = rows
-      .map((r, i) => (i ? 'L' : 'M') + X(r.x).toFixed(2) + ' ' + Y(r.s[key]).toFixed(2))
+      .map((r, i) => {
+        const gap =
+          key === 'phase' &&
+          i > 0 &&
+          (Math.abs(r.s[key] - rows[i - 1].s[key]) > 170 || r.x - rows[i - 1].x > (span / divisions) * 1.5)
+        return (i && !gap ? 'L' : 'M') + X(r.x).toFixed(2) + ' ' + Y(r.s[key]).toFixed(2)
+      })
       .join(' ')
-    const fill = path + 'L' + X(rows.at(-1)!.x) + ' ' + Y(0) + 'L74 ' + Y(0) + 'Z'
+    const fill = !rows.length ? '' : path + 'L' + X(rows.at(-1)!.x) + ' ' + Y(0) + 'L74 ' + Y(0) + 'Z'
     return { X, Y, min, max, path, fill }
-  }, [key, data, start, span])
+  }, [key, data, start, span, divisions])
   const { X, Y, min, max, path, fill } = graph
   const value = run.at(t)[key]
   function move(e: PointerEvent<SVGSVGElement>) {
@@ -43,7 +51,7 @@ export function Plot({ lab, run, t, seek }: Props) {
   function csv() {
     const series = Array.from(new Map([...lab.plots, ...lab.metrics].map((q) => [q[0], q])).values())
     const header = [
-      (lab.axis?.name ?? 'Thời gian') + ' (' + axisUnit + ')',
+      (lab.axis?.name ?? 'Thời gian') + (axisUnit ? ' (' + axisUnit + ')' : ''),
       ...series.map(([, name, unit]) => name + (unit ? ' (' + unit + ')' : '')),
     ]
     const rows = data.map(({ x, s }) =>
@@ -96,9 +104,12 @@ export function Plot({ lab, run, t, seek }: Props) {
             <stop offset="1" stopColor="#45edc7" stopOpacity=".01" />
           </linearGradient>
         </defs>
-        {[0, 0.25, 0.5, 0.75, 1].map((u) => {
+        {Array.from(
+          { length: (discrete ? Math.min(4, span) : 4) + 1 },
+          (_, i) => i / (discrete ? Math.min(4, span) : 4),
+        ).map((u) => {
           const y = min + (max - min) * u,
-            x = start + span * u
+            x = start + (discrete ? Math.round(span * u) : span * u)
           return (
             <g key={u}>
               <path
@@ -116,15 +127,26 @@ export function Plot({ lab, run, t, seek }: Props) {
             </g>
           )
         })}
-        <path d={fill} fill="url(#shade)" />
-        <path d={path} stroke="#55e6bf" strokeWidth="2.8" fill="none" />
+        {discrete ? (
+          data.map(({ x, s }) => (
+            <g key={x}>
+              <path d={'M' + X(x) + ' ' + Y(0) + 'V' + Y(s[key])} stroke="#55e6bf" strokeWidth="2" />
+              <circle cx={X(x)} cy={Y(s[key])} r={span > 60 ? 2 : 3.6} fill="#55e6bf" />
+            </g>
+          ))
+        ) : (
+          <>
+            {key !== 'phase' && <path d={fill} fill="url(#shade)" />}
+            <path d={path} stroke="#55e6bf" strokeWidth="2.8" fill="none" />
+          </>
+        )}
         <path d={'M' + X(t) + ' 12V144'} stroke="#f7bc6b" strokeWidth="1.5" strokeDasharray="3 4" />
         {Number.isFinite(value) && (
           <circle cx={X(t)} cy={Y(value)} r="6" fill="#ffb751" stroke="#141c29" strokeWidth="2" />
         )}
       </svg>
       <div className="plot-bottom">
-        <span>Kéo trên đồ thị để tua</span>
+        <span>{lab.pages ? 'Kéo để đo giá trị' : 'Kéo trên đồ thị để tua'}</span>
         <b>
           {fmt(value)} {lab.plots.find((a) => a[0] === key)![2]}
         </b>

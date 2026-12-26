@@ -1,3 +1,4 @@
+import { SequenceEditor } from '../experiments/dsp/Widgets'
 import { useState, type CSSProperties } from 'react'
 import { RotateCcw, SlidersHorizontal } from 'lucide-react'
 import type { Lab, Field } from './catalog'
@@ -42,6 +43,19 @@ function Input({
       change(quantize(Number(input.replace(',', '.')), f.min, f.max, f.step))
     draft(undefined)
   }
+  if (f.choices && f.key !== 'discharge')
+    return (
+      <label className="dsp-select">
+        {f.name}
+        <select value={value} onChange={(e) => change(+e.target.value)}>
+          {f.choices.map((name, i) => (
+            <option key={name} value={i}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
+    )
   if (f.choices)
     return (
       <div className="lab-choice">
@@ -100,9 +114,42 @@ export function Parameters({
         </button>
       </div>
       <div className="lab-fields">
-        {lab.fields.map((f) => (
-          <Input field={f} key={f.key} value={p[f.key]} change={(v) => update({ [f.key]: v })} />
-        ))}
+        {lab.id === 'tich-chap' && <SequenceEditor p={p} update={update} />}
+        {lab.fields
+          .filter((f) => f.key !== 'band' || p.kind >= 2)
+          .map((f) => (
+            <Input
+              field={f.key === 'cut' && p.kind >= 2 ? { ...f, name: 'Tâm dải' } : f}
+              key={f.key}
+              value={p[f.key]}
+              change={(v) => update({ [f.key]: v })}
+            />
+          ))}
+        {lab.id === 'lay-mau' && (
+          <div className="lab-choice">
+            {[10, 14, 20].map((rate) => (
+              <button
+                key={rate}
+                aria-pressed={p.freq === 7 && p.rate === rate}
+                onClick={() => update({ freq: 7, rate, phi: 0 })}
+              >
+                {rate} Hz
+              </button>
+            ))}
+          </div>
+        )}
+        {lab.id === 'mien-z' && (
+          <div className="lab-choice">
+            {[0.8, 1, 1.08].map((r) => (
+              <button key={r} aria-pressed={p.radius === r} onClick={() => update({ radius: r })}>
+                r = {r}
+              </button>
+            ))}
+          </div>
+        )}
+        {lab.id === 'bo-loc-iir' && (
+          <p className="dsp-note">Đặt ω bằng tần số cắt để đo mức suy giảm của bộ lọc Butterworth.</p>
+        )}
         {p.g && (
           <div className="lab-choice">
             {[

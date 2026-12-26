@@ -1,3 +1,6 @@
+import { DspNav, DspReadout, Inspector } from '../experiments/dsp/Widgets'
+import { dspGroup, dspLabs } from '../experiments/dsp/catalog'
+import { sequence } from '../experiments/dsp/model'
 import { useMemo, useState, type PointerEvent } from 'react'
 import {
   Activity,
@@ -48,6 +51,11 @@ function loadRecords(lab: Lab): Entry[] {
     const data = JSON.parse(localStorage.getItem('p2w/' + lab.id) ?? '[]')
     return data.filter(
       (x: Entry) =>
+        (lab.id !== 'tich-chap' ||
+          ['xCount', 'hCount'].every(
+            (key) =>
+              x.p[key] === undefined || (Number.isInteger(x.p[key]) && x.p[key] >= 2 && x.p[key] <= 10),
+          )) &&
         typeof x.date === 'string' &&
         x.progress >= 0 &&
         x.progress <= 1 &&
@@ -58,6 +66,15 @@ function loadRecords(lab: Lab): Entry[] {
   }
 }
 function params(lab: Lab, p: Values) {
+  if (lab.id === 'tich-chap')
+    return (
+      '[' +
+      sequence(p, 'x').join(',') +
+      '] ∗ [' +
+      sequence(p, 'h').join(',') +
+      '] · ' +
+      lab.fields[0].choices![p.mode]
+    )
   return lab.fields.map((f) => f.choices?.[p[f.key]] ?? p[f.key] + ' ' + f.unit).join(' · ')
 }
 export function Experiment({ lab }: { lab: Lab }) {
@@ -71,7 +88,12 @@ export function Experiment({ lab }: { lab: Lab }) {
   const run = useMemo(() => lab.model(p), [lab, p])
   const previous = useMemo(() => (ghost ? lab.model(ghost) : undefined), [lab, ghost])
   const { axis, id } = lab
-  const clock = useClock(run.duration, lab.fraction)
+  const dsp = lab.group === dspGroup
+  const clock = useClock(
+    dsp ? (axis?.discrete ? Math.max(3, Math.min(12, run.duration * 0.22)) : 7) : run.duration,
+    lab.fraction,
+  )
+  const [revision, refresh] = useState(0)
   const t = axis
     ? quantize(clock.fraction * run.duration, axis.start, run.duration, axis.step)
     : clock.fraction * run.duration
@@ -86,6 +108,7 @@ export function Experiment({ lab }: { lab: Lab }) {
     configure({ ...p, ...changes })
   }
   function reset() {
+    refresh((v) => v + 1)
     configure(initialParams(lab))
     pin(undefined)
     clock.jump(lab.fraction)
@@ -137,28 +160,44 @@ export function Experiment({ lab }: { lab: Lab }) {
       view.seekAt(((e.clientX - box.left) * W) / box.width, ((e.clientY - box.top) * H) / box.height),
     )
   }
-  const screen =
-    flight || id === 'roi-tu-do' ? (
-      <div
-        className={'scrub ' + (flight ? 'horizontal' : 'vertical')}
-        title="Kéo để tua quỹ đạo"
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId)
-          scrub(e)
-        }}
-        onPointerMove={(e) => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e)
-        }}
-      >
-        {canvas}
-      </div>
-    ) : (
-      canvas
-    )
+  const screen = dsp ? (
+    <Inspector id={id} run={run} update={update} seek={seek}>
+      {canvas}
+    </Inspector>
+  ) : flight || id === 'roi-tu-do' ? (
+    <div
+      className={'scrub ' + (flight ? 'horizontal' : 'vertical')}
+      title="Kéo để tua quỹ đạo"
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        scrub(e)
+      }}
+      onPointerMove={(e) => {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e)
+      }}
+    >
+      {canvas}
+    </div>
+  ) : (
+    canvas
+  )
   const bar = (
     <div className="lab-player">
       {axis ? (
         <>
+          {dsp && (
+            <button
+              className="lab-play"
+              aria-label={clock.playing ? 'Tạm dừng' : 'Quét tự động'}
+              onClick={clock.toggle}
+            >
+              {clock.playing ? (
+                <Pause size={16} fill="currentColor" />
+              ) : (
+                <Play size={16} fill="currentColor" />
+              )}
+            </button>
+          )}
           <strong>{axis.name}</strong>
           <Range
             name={axis.name}
@@ -209,7 +248,14 @@ export function Experiment({ lab }: { lab: Lab }) {
     </div>
   )
   return (
-    <main className="lab-main">
+    <main className={'lab-main' + (dsp ? ' dsp-main' : '')}>
+      {dsp && (
+        <div className="dsp-path">
+          <a href="#dsp">Xử lý tín hiệu số</a>
+          <ChevronRight size={14} />
+          Bài {dspLabs.indexOf(lab) + 1} / {dspLabs.length}
+        </div>
+      )}
       <div className="lab-intro">
         <div>
           <h1>{lab.title}</h1>
@@ -243,6 +289,11 @@ export function Experiment({ lab }: { lab: Lab }) {
               <Activity size={19} />
               Mô phỏng
             </h2>
+            {dsp && (
+              <span className="dsp-action">
+                {id === 'mien-z' ? 'Kéo cực trên hình' : 'Kéo để khảo sát'}
+              </span>
+            )}
             {hasArrow && (
               <button
                 className="vector"
@@ -280,8 +331,9 @@ export function Experiment({ lab }: { lab: Lab }) {
             </div>
           )}
           {bar}
+          {dsp && <DspReadout id={id} p={p} s={s} run={run} />}
         </section>
-        <Parameters lab={lab} p={p} update={update} reset={reset} />
+        <Parameters key={revision} lab={lab} p={p} update={update} reset={reset} />
       </div>
       <div className="lab-stats">
         {lab.metrics.map(([key, name, unit], j) => {
@@ -293,7 +345,7 @@ export function Experiment({ lab }: { lab: Lab }) {
                 {name}
               </h2>
               <div>
-                {key === 'nodes' ? s[key] : fmt(s[key])}{' '}
+                {key === 'nodes' || (dsp && Number.isInteger(s[key])) ? s[key] : fmt(s[key])}{' '}
                 <small>{Number.isFinite(s[key]) ? unit : ''}</small>
               </div>
             </section>
@@ -321,6 +373,7 @@ export function Experiment({ lab }: { lab: Lab }) {
           </div>
         </section>
       </div>
+      {dsp && <DspNav id={id} />}
       {overlay === 'zoom' && (
         <Modal title={lab.title} close={() => open(null)} large>
           {screen}
@@ -330,6 +383,12 @@ export function Experiment({ lab }: { lab: Lab }) {
       {overlay === 'guide' && (
         <Modal title={'Công thức · ' + lab.title} close={() => open(null)}>
           <div className="lab-notes">
+            {dsp && (
+              <p>
+                Tài liệu “DSP – Kiến thức cần nhớ”, trang {lab.pages}
+                {id === 'pho-thoi-gian' ? ' (mở rộng từ DFT và cửa sổ).' : '.'}
+              </p>
+            )}
             {lab.formulas.map((q) => (
               <div className="equation" key={q}>
                 {q}
@@ -379,6 +438,7 @@ export function Experiment({ lab }: { lab: Lab }) {
                 <button
                   onClick={() => {
                     pin(undefined)
+                    refresh((v) => v + 1)
                     configure(record.p)
                     clock.jump(record.progress)
                     open(null)
