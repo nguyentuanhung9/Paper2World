@@ -6,10 +6,10 @@ import { rad } from './geometry.ts'
 
 /** Compact, fixed-scale plot. The dot marks the displayed time, including on the plateau. */
 function plot(time: number, max: number, color: string, valueAt: (t: number) => number): Paint {
-  return ctx => {
+  return (ctx) => {
     const duration = controls.time.max
-    const x = (t: number) => 9 + 142 * t / duration
-    const y = (t: number) => 57 - 47 * valueAt(t) / max
+    const x = (t: number) => 9 + (142 * t) / duration
+    const y = (t: number) => 57 - (47 * valueAt(t)) / max
     ctx.lineWidth = 1
     ctx.strokeStyle = '#a4b6db17'
     ctx.beginPath()
@@ -24,7 +24,7 @@ function plot(time: number, max: number, color: string, valueAt: (t: number) => 
     ctx.stroke()
     ctx.beginPath()
     ctx.moveTo(x(0), y(0))
-    for (let i = 1; i <= 100; i++) ctx.lineTo(x(duration*i/100), y(duration*i/100))
+    for (let i = 1; i <= 100; i++) ctx.lineTo(x((duration * i) / 100), y((duration * i) / 100))
     ctx.lineWidth = 2.2
     ctx.lineCap = 'round'
     ctx.strokeStyle = color
@@ -37,7 +37,7 @@ function plot(time: number, max: number, color: string, valueAt: (t: number) => 
     ctx.fillStyle = fade
     ctx.fill()
     ctx.fillStyle = color + '73'
-    ctx.fillRect(x(time) - .5, y(time), 1, 58 - y(time))
+    ctx.fillRect(x(time) - 0.5, y(time), 1, 58 - y(time))
     ctx.beginPath()
     ctx.arc(x(time), y(time), 7, 0, Math.PI * 2)
     ctx.fillStyle = color + '33'
@@ -54,33 +54,54 @@ function plot(time: number, max: number, color: string, valueAt: (t: number) => 
 
 export function Metrics({ motion, time }: { motion: Motion; time: number }) {
   const { acceleration } = motion
-  const {distance}=motion.at(time)
-  const maxAcceleration = Math.max(Math.abs(acceleration),controls.gravity.max * Math.sin(rad(controls.angle.max)))
+  const { distance } = motion.at(time)
+  const maxAcceleration = Math.max(
+    Math.abs(acceleration),
+    controls.gravity.max * Math.sin(rad(controls.angle.max)),
+  )
   const data = [
     {
-      key: 'acceleration', name: 'Gia tốc dọc mặt phẳng', value: acceleration, unit: 'm/s²',
-      Icon: Gauge, paint: plot(time, maxAcceleration, '#ae95ff', () => Math.abs(acceleration)),
+      key: 'acceleration',
+      name: 'Gia tốc dọc mặt phẳng',
+      value: acceleration,
+      unit: 'm/s²',
+      Icon: Gauge,
+      paint: plot(time, maxAcceleration, '#ae95ff', () => Math.abs(acceleration)),
       label: 'Độ lớn thành phần trọng trường dọc dốc',
     },
     {
-      key: 'distance', name: 'Quãng đường', value: distance, unit: 'm',
-      Icon: Route, paint: plot(time, Math.max(slopeLength,motion.at(2).distance), '#60c4fe', t => motion.at(t).distance),
+      key: 'distance',
+      name: 'Quãng đường',
+      value: distance,
+      unit: 'm',
+      Icon: Route,
+      paint: plot(
+        time,
+        Math.max(slopeLength, motion.at(2).distance),
+        '#60c4fe',
+        (t) => motion.at(t).distance,
+      ),
       label: 'Quãng đường theo thời gian',
     },
   ]
   return (
     <section className="metrics pair" aria-label="Kết quả tính toán">
-      {data.map(({ key, name, value, unit, Icon, paint, label }) =>
+      {data.map(({ key, name, value, unit, Icon, paint, label }) => (
         <article className={'panel metric ' + key} key={key}>
           <div>
-            <h2><Icon size={19} aria-hidden />{name}</h2>
-            <p id={key}>{value.toFixed(2)} <span>{unit}</span></p>
+            <h2>
+              <Icon size={19} aria-hidden />
+              {name}
+            </h2>
+            <p id={key}>
+              {value.toFixed(2)} <span>{unit}</span>
+            </p>
           </div>
           <div className="graph" title={label + ' (0–2 s)'}>
-            <CanvasView width={160} height={66} label={label} paint={paint}/>
+            <CanvasView width={160} height={66} label={label} paint={paint} />
           </div>
         </article>
-      )}
+      ))}
     </section>
   )
 }
