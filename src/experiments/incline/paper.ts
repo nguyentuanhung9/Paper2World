@@ -99,3 +99,26 @@ export function drawPaper(ctx: CanvasRenderingContext2D) {
   ctx.fillText(rampLengthLabel(), 0, -13)
   ctx.restore()
 }
+
+// The sample goes through the same recognition pipeline as a normal upload.
+export async function examplePhoto():Promise<Blob> {
+  await document.fonts.load('26px "Patrick Hand"')
+  const page = document.createElement('canvas')
+  page.width = frame.width * 2
+  page.height = frame.height * 2
+  const ctx = page.getContext('2d')!
+  ctx.scale(2,2)
+  drawPaper(ctx)
+  ctx.strokeStyle='#263554'
+  ctx.lineWidth=3.2
+  ctx.beginPath()
+  ctx.moveTo(319,136)
+  ctx.lineTo(376,135)
+  ctx.lineTo(377,175)
+  ctx.lineTo(318,176)
+  ctx.closePath()
+  ctx.moveTo(394,135)
+  ctx.lineTo(432,188)
+  ctx.stroke()
+  return new Promise((resolve,reject)=>page.toBlob(photo=>photo?resolve(photo):reject(Error('Không tạo được hình mẫu.'))))
+}

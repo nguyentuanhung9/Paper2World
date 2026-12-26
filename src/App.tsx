@@ -16,7 +16,7 @@ import { usePlayback } from './components/usePlayback'
 import { controls, initial } from './experiments/incline/model.ts'
 import { trajectory } from './experiments/incline/motion'
 import { frame } from './experiments/incline/geometry.ts'
-import { drawPaper } from './experiments/incline/paper'
+import { drawPaper, examplePhoto } from './experiments/incline/paper'
 import { drawSimulation } from './experiments/incline/simulation'
 import { Metrics } from './experiments/incline/Metrics'
 import './style.css'
@@ -39,6 +39,7 @@ function Guide() {
   return (
     <div className="guide">
       <h3>Từ trang giấy đến mô phỏng</h3>
+      <p>Chọn <strong>Thử vật cản</strong> trên khung giấy để nhận diện một bản vẽ có sẵn, rồi bấm <strong>Chạy</strong>.</p>
       <p>Vẽ một tam giác vuông có đáy ngang, thêm bóng tròn ở đầu cao. Dùng mực đậm. Vẽ đoạn thẳng hoặc chữ nhật cho vật cản và một mũi tên cho hướng trọng lực. Mặc định trọng lực hướng xuống.</p>
       <p>Chọn <strong>Tải ảnh</strong> hoặc <strong>Chụp ảnh</strong>. Đặt giấy trên nền tương phản, để thấy bốn góc. Ảnh được xử lý ngay trên thiết bị.</p>
       <p>Mở <strong>Chỉnh hình</strong> để kéo đỉnh, thêm hình, đổi loại hoặc xoá nét thừa. Trên dốc, chấm 1 là đỉnh cao, chấm 2 là chân dốc. Bấm <strong>Áp dụng</strong> để đo lại góc.</p>
@@ -78,11 +79,11 @@ export function App() {
     setSettings({ angle: clamp(measured,10,45), gravity: initial.gravity })
   }
 
-  async function load(file: Blob) {
+  async function load(file: Blob | Promise<Blob>) {
     setError('')
     setBusy(true)
     pause()
-    try { apply(await readPhoto(file)) }
+    try { apply(await readPhoto(await file)) }
     catch (e) { setError(e instanceof Error && !(e instanceof DOMException) ? e.message : 'Không đọc được ảnh. Hãy chọn tệp JPG hoặc PNG.') }
     finally { setBusy(false) }
   }
@@ -136,7 +137,7 @@ export function App() {
             <div className="subheading">Dốc dài 4 m <span aria-hidden="true">·</span> Không ma sát</div>
           </div>
           <div className="actions">
-            <button className="secondary" title="Đặt lại" aria-label="Đặt lại" onClick={()=>apply(scan)}>
+            <button className="secondary" disabled={busy} title="Đặt lại" aria-label="Đặt lại" onClick={()=>apply(scan)}>
               <RotateCcw size={17}/><span>Đặt lại</span>
             </button>
             {playback}
@@ -147,14 +148,15 @@ export function App() {
           <span role="status">{scan.corrected?'Đã chỉnh phối cảnh':'Ảnh gốc'}{ramp && ' · Góc đo '+scanAngle(scan.shapes)+'°'}
           {ramp && (scanAngle(scan.shapes)>45||scanAngle(scan.shapes)<10) && ' · Mô phỏng giới hạn 10–45°'}</span>
           {motion.blocks.length>0 && <strong>{motion.blocks.length} vật cản</strong>}
-          <button className="edit-scan" onClick={()=>open('edit')}><PencilLine size={16}/>Chỉnh hình</button>
-          <button onClick={()=>apply(null)}>Dùng hình mẫu</button>
+          <button className="edit-scan" disabled={busy} onClick={()=>open('edit')}><PencilLine size={16}/>Chỉnh hình</button>
+          <button disabled={busy} onClick={()=>apply(null)}>Dùng hình mẫu</button>
         </div>}
         <section className="scenes pair" aria-label="Đối chiếu bản vẽ và mô phỏng">
           {panels.map(({ key, Icon, canvas }) => (
             <article className={'panel scene ' + key} key={key}>
               <div className="scene-heading">
                 <h2><Icon size={19} aria-hidden/>{titles[key]}</h2>
+                {key==='paper' && !scan && <button className="example" disabled={busy} onClick={()=>void load(examplePhoto())}>Thử vật cản</button>}
                 <button className="icon-btn" title="Phóng to" aria-label={'Phóng to ' + titles[key].toLowerCase()} onClick={() => open(key)}>
                   <Maximize2 size={17}/>
                 </button>
