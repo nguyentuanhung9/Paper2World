@@ -19,17 +19,16 @@ export function SequenceEditor({ p, update }: { p: Values; update: Change }) {
         .trim()
         .split(/[\s,;]+/)
         .map(Number)
-      if (
-        !text.trim() ||
-        nums.length < 2 ||
-        nums.length > 10 ||
-        nums.some((v) => !Number.isInteger(v) || Math.abs(v) > 9)
-      ) {
-        message('Nhập từ 2 đến 10 số nguyên cho mỗi dãy, từ −9 đến 9.')
+      if (!text.trim() || nums.length > 10 || nums.some((v) => !Number.isInteger(v) || Math.abs(v) > 9)) {
+        message('Nhập từ 1 đến 10 số nguyên cho mỗi dãy, từ −9 đến 9.')
         return
       }
       patch[k + 'Count'] = nums.length
       nums.forEach((v, i) => (patch[k + i] = v))
+    }
+    if (patch.xCount + patch.hCount < 3) {
+      message('Cần ít nhất một dãy có từ 2 mẫu để dịch từng bước.')
+      return
     }
     update(patch)
     message('')

@@ -133,16 +133,18 @@ function Preview({ lab }: { lab: Lab }) {
     />
   )
 }
-function Gallery({ dsp }: { dsp: boolean }) {
-  const [filter, set] = useState(
-    dsp ? dspGroup : (sections[Number(location.hash.split('thu-vien-')[1])] ?? 'Tất cả'),
-  )
+function Gallery({ route }: { route: string }) {
+  const filter = route === 'dsp' ? dspGroup : (sections[Number(route.split('thu-vien-')[1])] ?? 'Tất cả')
   return (
     <main className="lab-main">
       <div className="lab-intro">
         <div>
           <h1>{filter === dspGroup ? 'Xử lý tín hiệu số · DSP' : 'Thư viện thí nghiệm'}</h1>
-          <p>Chọn một mô hình để thay đổi thông số và kiểm chứng công thức.</p>
+          <p>
+            {filter === dspGroup
+              ? 'Chọn một bài, thay đổi tín hiệu và kiểm tra kết quả từng bước.'
+              : 'Chọn một mô hình để thay đổi thông số và kiểm chứng công thức.'}
+          </p>
         </div>
       </div>
       <div className="lab-filters">
@@ -151,10 +153,12 @@ function Gallery({ dsp }: { dsp: boolean }) {
             key={group}
             aria-pressed={group === filter}
             onClick={() => {
-              if (group === dspGroup) location.hash = 'dsp'
-              else if (dsp)
-                location.hash = 'thu-vien' + (group === 'Tất cả' ? '' : '-' + sections.indexOf(group))
-              else set(group)
+              location.hash =
+                group === dspGroup
+                  ? 'dsp'
+                  : group === 'Tất cả'
+                    ? 'thu-vien'
+                    : 'thu-vien-' + sections.indexOf(group)
             }}
           >
             {group}
@@ -207,7 +211,7 @@ export function Shell() {
   useEffect(() => {
     const handle = () => {
       toggle(false)
-      go(location.hash.slice(1))
+      go(location.hash.slice(1) || (import.meta.env.MODE === 'dsp' ? 'dsp' : ''))
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', handle)
@@ -238,7 +242,7 @@ export function Shell() {
           </Modal>
         )}
         {gallery ? (
-          <Gallery key={route} dsp={route === 'dsp'} />
+          <Gallery route={route} />
         ) : ramp ? (
           <InclineLab />
         ) : (

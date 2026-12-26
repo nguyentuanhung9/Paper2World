@@ -52,10 +52,11 @@ function loadRecords(lab: Lab): Entry[] {
     return data.filter(
       (x: Entry) =>
         (lab.id !== 'tich-chap' ||
-          ['xCount', 'hCount'].every(
-            (key) =>
-              x.p[key] === undefined || (Number.isInteger(x.p[key]) && x.p[key] >= 2 && x.p[key] <= 10),
-          )) &&
+          ((x.p.xCount ?? 4) + (x.p.hCount ?? 3) > 2 &&
+            ['xCount', 'hCount'].every(
+              (key) =>
+                x.p[key] === undefined || (Number.isInteger(x.p[key]) && x.p[key] >= 1 && x.p[key] <= 10),
+            ))) &&
         typeof x.date === 'string' &&
         x.progress >= 0 &&
         x.progress <= 1 &&

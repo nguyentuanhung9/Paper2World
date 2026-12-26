@@ -263,15 +263,20 @@ function stft({ c, s, run }: Frame) {
   wave(c, (u) => 96 - 38 * x[Math.round(u * (x.length - 1))], blue, 1.4, [], x.length - 1)
   c.fillStyle = '#ffbe4c44'
   c.fillRect(X((s.n * HOP) / x.length), 50, (span * s.N) / x.length, 92)
-  caption(c, 'Phổ thời gian – tần số', '−72 dB    →    0 dB', 174)
+  caption(c, 'Phổ thời gian – tần số (Hz)', '−72 dB                         0 dB', 174)
+  const key = c.createLinearGradient(614, 0, 749, 0)
+  ;['#16223e', '#35376d', '#3f52b1', '#14a8be', '#40f2c8', '#ffe976', '#ff7a32'].forEach((color, i) =>
+    key.addColorStop(i / 6, color),
+  )
+  c.fillStyle = key
+  c.fillRect(630, 169, 118, 10)
   const map = heatmap(run)
-  c.drawImage(map, L, 202, span, 167)
+  c.drawImage(map, 0.5, 0.5, map.width - 1, map.height - 1, L, 202, span, 167)
   for (let i = 0; i <= 4; i++) {
     const y = 369 - (i * 167) / 4
     label(c, String(i * 64), 53, y, muted, 16, 'right')
     line(c, L, y, R, y, '#e5ffff22', 1)
   }
-  label(c, 'Hz', 32, 175, muted, 15)
   const u = s.n / run.duration
   cursor(c, u, 202, 369)
   dot(c, X(u), 369 - (167 * s.dominant) / (STFT_RATE / 2), 5, white)
